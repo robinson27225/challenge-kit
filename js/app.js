@@ -9,6 +9,7 @@ import { calendarSection } from "./blocks/calendar.js";
 import { g2gTitle, g2gBody, g2gAnswers, g2gFields } from "./blocks/g2g.js";
 import { guestEmail, captainRequestEmail } from "./blocks/emails.js";
 import { postRevealEmail } from "./blocks/reveal-email.js";
+import { leadersEmail } from "./blocks/leaders-email.js";
 import { discordStart, discordTeamThread, discordExtractCommand } from "./blocks/discord.js";
 import { toHtml, toPlain, toElements } from "./richtext.js";
 import { buildIcs, eventDetails } from "./blocks/ics.js";
@@ -464,7 +465,7 @@ const TABS = [
     ["space", "Space page", (c, d) => blockCard("Space page markup", spacePage(c, d, ancestors && ancestors.ok ? ancestors.slots : [])), true],
     ["calendar", "Calendar section", (c, d) => blockCard("Calendar page section", calendarSection(c, d)), true],
     ["g2g", "G2G post", (c, d) => renderG2g(c, d), true],
-    ["emails", "Emails", (c, d) => [richCard("Guest: links and details", guestEmail(c, d)), richCard("Guest after the reveal: resources", postRevealEmail(c, d)), richCard("Past captains: captain request (not every challenge)", captainRequestEmail(c, d))], true],
+    ["emails", "Emails", (c, d) => [richCard("Guest: links and details", guestEmail(c, d)), richCard("Project leaders and groups: help spread the word", leadersEmail(c, d)), richCard("Guest after the reveal: resources", postRevealEmail(c, d)), richCard("Past captains: captain request (not every challenge)", captainRequestEmail(c, d))], true],
     ["discord", "Discord", (c, d) => [blockCard("#current-challenge starting message", discordStart(c, d)), blockCard("WikiTree Team Assistance Needed thread message", discordTeamThread()), blockCard("Chat extract (ChatExtract) terminal command", discordExtractCommand(c, d))], true],
     ["ics", "Calendar file", (c, d) => renderIcs(c, d), true],
     ["checklist", "Checklist", (c, d) => renderChecklist(c, d), true],

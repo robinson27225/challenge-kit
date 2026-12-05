@@ -4,7 +4,7 @@ Ready-to-paste text for the monthly WikiTree Challenge. Type in the guest's Wiki
 writes the hold templates, the Space page, the Calendar section, the G2G post and its eight answers, the guest email, the
 captain request email, a calendar file, and a checklist with dates counted from kick-off.
 
-**Version 0.3.1 is ready for you to upload and try. It is not released yet.**
+**Version 0.3.2 is ready for you to upload and try. It is not released yet.**
 
 The kit only reads from WikiTree. It never writes to WikiTree, and it never posts, sends, or schedules anything. You paste,
 post, send, and import everything yourself.
@@ -32,7 +32,7 @@ file all use it.
 | Space page | Markup for the challenge's Space page |
 | Calendar section | The "Week N" section for the year's Calendar page (times in UTC) |
 | G2G post | The title, the post, the WikiTree ID/URL and Tags fields, and the eight answers to add and then hide. G2G is a formatted-text editor, so use **Copy formatted** (the answers have no number: you type the 1. to 8.) |
-| Emails | The Links & Details email to the guest, the Resources email to the guest after the reveal, and (last) the captain request to past captains. Each one has **Copy formatted**; paste it into Gmail |
+| Emails | The Links & Details email to the guest, the project leaders email (to the Google groups), the Resources email to the guest after the reveal, and (last) the captain request to past captains. Each one has **Copy formatted**; paste it into Gmail |
 | Discord | The `#current-challenge` starting message, the Team Assistance thread message, and the ChatExtract command |
 | Calendar file | A `.ics` file for the three Zooms and the reveal (import it yourself) |
 | Checklist | Your working checklist, dated from kick-off, with a copy for Google Sheets |
@@ -77,6 +77,7 @@ js/blocks/emails.js
 js/blocks/g2g.js
 js/blocks/hold.js
 js/blocks/ics.js
+js/blocks/leaders-email.js
 js/blocks/reveal-email.js
 js/blocks/space.js
 ```
@@ -96,7 +97,7 @@ The lookup works once the files are on the Apps server.
 npm test
 ```
 
-79 tests (run on Node 26; no packages to install). They check each block against your real Challenge 12 examples. The private examples (the guest
+82 tests (run on Node 26; no packages to install). They check each block against your real Challenge 12 examples. The private examples (the guest
 email with the StreamYard link) are read from `~/code/docs/challenge-kit/examples/`; the tests that need them are skipped
 if the files are missing.
 

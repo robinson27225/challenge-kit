@@ -4,6 +4,20 @@ Versions are `0.x` while the app is being tried. The current version is shown in
 and `RELEASED` in `js/config.js`, `version` in `package.json`, and add an entry here (a test checks that they agree).
 Documentation-only changes (README) do not get a new version.
 
+## 0.3.2 (Not yet released: ready for you to upload and try)
+Changes after you tried the calendar file from 0.3.1.
+- **Calendar file:** the Location is the bare Zoom link again (what the live events have), and the three Zoom sessions now also
+  have the Zoom link in the description, on a second line after the G2G link. Google Calendar moves a Zoom link out of Location
+  into its own "Join Zoom Meeting" button either way (0.3.1's "WikiTree Zoom:" text before the link did not stop that), so the
+  description keeps the link as plain text. The Calendar file tab says that ChronicleBot (the Discord reminders) could not be
+  tested here: check the first reminder it posts.
+- **New email: project leaders and groups** (Emails tab, after the guest email), from your real Challenge 12 email. To is the
+  project leaders, Cc is the WikiTree Team and the Ambassadors groups, with the subject `Help spread the word: next WikiTree
+  Challenge (3-10 Dec) needs your projects!`. The country bullets come from the Locations list in the form (the same one the
+  Space page uses). Formatted copy, with the G2G link and the guest's name as links. The group addresses are not in the files
+  (they are uploaded to a public server): the To and Cc lines use the names Gmail already knows.
+- The checklist step "Project leaders email to the Google group" now opens the Emails tab.
+
 ## 0.3.1 (Not yet released: ready for you to upload and try)
 Changes after you tried 0.3.0 on the Apps server.
 - **Removed Copy HTML code.** Only **Copy formatted** is left (it worked for you; the HTML one did not).

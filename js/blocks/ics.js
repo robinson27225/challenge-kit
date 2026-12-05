@@ -8,13 +8,14 @@ import { checker } from "../derive.js";
 export function eventDetails(c, d) {
     const s = d.sessions;
     const description = d.g2gUrl;
-    // Google Calendar turns a location that is only a Zoom link into its own "Join Zoom Meeting" button and empties the field.
-    // The text before the link keeps it in the location field.
-    const zoomLocation = `WikiTree Zoom: ${d.zoomUrl}`;
+    // Google Calendar turns a location that is only a Zoom link into its own "Join Zoom Meeting" button and leaves the Location
+    // field empty (it does the same if text comes before the link). So the Zoom link is also written into the description of
+    // the three Zoom sessions, after the G2G link, where it stays as a plain link.
+    const zoomDescription = `${description}\nWikiTree Zoom: ${d.zoomUrl}`;
     return [
-        { key: "kickoff", title: "WikiTree Challenge Kick-off", session: s.kickoff, location: zoomLocation, description },
-        { key: "chat", title: "WikiTree Challenge Weekend Chat", session: s.chat, location: zoomLocation, description },
-        { key: "wrap", title: "WikiTree Challenge Wrap-Up", session: s.wrap, location: zoomLocation, description },
+        { key: "kickoff", title: "WikiTree Challenge Kick-off", session: s.kickoff, location: d.zoomUrl, description: zoomDescription },
+        { key: "chat", title: "WikiTree Challenge Weekend Chat", session: s.chat, location: d.zoomUrl, description: zoomDescription },
+        { key: "wrap", title: "WikiTree Challenge Wrap-Up", session: s.wrap, location: d.zoomUrl, description: zoomDescription },
         { key: "reveal", title: "WikiTree Challenge Reveal", session: s.reveal, location: d.revealWatchPlaylist, description },
     ];
 }
@@ -63,6 +64,7 @@ export function buildIcs(c, d, now = new Date()) {
         );
     }
     lines.push("END:VCALENDAR");
+    k.note("Google Calendar moves the Zoom link out of Location into its own Zoom Meeting button and leaves Location empty. The Zoom link is also in each description. Whether ChronicleBot (the Discord reminders) reads the Zoom button or the description could not be tested here: check the first reminder it posts.");
     k.note("Importing adds four events to the calendar you choose. Try it on a scratch calendar first, then import into WikiTree Events. Importing the same file again with the same UIDs updates the events instead of copying them (Google may still show copies, so delete the old ones first if it does).");
     return { text: lines.map(fold).join("\r\n") + "\r\n", notes: k.notes };
 }

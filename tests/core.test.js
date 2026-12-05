@@ -90,9 +90,10 @@ test(".ics: the four events match the events already on the WikiTree Events cale
         assert.equal(e.SUMMARY, live[i][0]);
         assert.equal(e.DTSTART, live[i][1]);
         assert.equal(e.DTEND, live[i][2]);
-        // The live events hold the bare Zoom link. The kit writes "WikiTree Zoom: <link>" so Google Calendar keeps it in the location field.
-        assert.equal(e.LOCATION, i < 3 ? `WikiTree Zoom: ${live[i][3]}` : live[i][3]);
-        assert.equal(e.DESCRIPTION, "https://www.wikitree.com/g2g/2103482");
+        assert.equal(e.LOCATION, live[i][3]);
+        // The live descriptions are the G2G link. The three Zoom sessions also get the Zoom link on a second line, because
+        // Google Calendar empties the Location field when it holds only a Zoom link.
+        assert.equal(e.DESCRIPTION, i < 3 ? `https://www.wikitree.com/g2g/2103482\nWikiTree Zoom: ${live[i][3]}` : "https://www.wikitree.com/g2g/2103482");
     });
     assert.deepEqual(events.map((e) => e.UID), ["wtc-2026-12-kickoff@challenge-kit", "wtc-2026-12-chat@challenge-kit", "wtc-2026-12-wrap@challenge-kit", "wtc-2026-12-reveal@challenge-kit"]);
 });
@@ -136,7 +137,7 @@ test(".ics: a summer challenge moves to 16:00 UTC", () => {
 test(".ics: the event list has one entry per session and uses the form's Zoom ID", () => {
     const c = challenge12();
     c.standing.zoomId = "999";
-    assert.ok(eventDetails(c, derive(c)).slice(0, 3).every((e) => e.location === "WikiTree Zoom: https://wikitree.zoom.us/j/999"));
+    assert.ok(eventDetails(c, derive(c)).slice(0, 3).every((e) => e.location === "https://wikitree.zoom.us/j/999" && e.description.endsWith("\nWikiTree Zoom: https://wikitree.zoom.us/j/999")));
 });
 
 // ---------------------------------------------------------------- checklist (dates from Azure's January list)

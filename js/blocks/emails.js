@@ -79,7 +79,7 @@ WikiTree Challenge Coordinator`;
 
 /** Header lines (shown above the body, not copied) plus the body. `text` keeps both in one piece, as the examples read.
  *  There is no From line: Gmail sends from the account that is open. */
-function withHeaders(headers, body, notes) {
+export function withHeaders(headers, body, notes) {
     return { text: `${headers.map(([name, value]) => `${name}: ${value}`).join("\n")}\n\n${body}`, headers, body, notes };
 }
 

@@ -1,6 +1,6 @@
 // Version and standing details. To release: change VERSION and RELEASED here, "version" in package.json,
 // and add an entry to CHANGELOG.md (a test checks that the first two agree).
-export const VERSION = "0.3.1";
+export const VERSION = "0.3.2";
 export const RELEASED = "Not yet released";
 
 export const APP_ID = "ChallengeKit";

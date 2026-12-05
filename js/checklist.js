@@ -99,7 +99,7 @@ export function buildChecklist(c, d) {
             note: "7 to 14 days before kick-off.",
             items: [
                 item("d-previous", `Previous participants email through the Apps Script (\`PROP\` = \`NEXT_ROW_WTC${w.n}\`, plus whatever ${w.year} naming you choose)`, T(-14), { dueLabel: `${dayMon(T(-14))} to ${dayMon(T(-7))}` }),
-                item("d-leaders", "Project leaders email to the Google group", T(-14), { dueLabel: `${dayMon(T(-14))} to ${dayMon(T(-7))}` }),
+                item("d-leaders", "Project leaders email to the Google group (with the Team and Ambassadors groups on Cc)", T(-14), { dueLabel: `${dayMon(T(-14))} to ${dayMon(T(-7))}`, tab: "emails" }),
                 item("d-other", "Other community posts as fitting", T(-14), { dueLabel: `${dayMon(T(-14))} to ${dayMon(T(-7))}` }),
             ],
         },

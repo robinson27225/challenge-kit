@@ -16,6 +16,7 @@ import { g2gBody, g2gTitle, g2gAnswers, g2gFields } from "../js/blocks/g2g.js";
 import { guestEmail, captainRequestEmail, dateSpan } from "../js/blocks/emails.js";
 import { postRevealEmail } from "../js/blocks/reveal-email.js";
 import { toHtml, toPlain, parse } from "../js/richtext.js";
+import { leadersEmail, locationLines } from "../js/blocks/leaders-email.js";
 
 const EXAMPLES = process.env.CHALLENGE_KIT_EXAMPLES || path.join(os.homedir(), "code/docs/challenge-kit/examples");
 const example = (name) => (fs.existsSync(path.join(EXAMPLES, name)) ? fs.readFileSync(path.join(EXAMPLES, name), "utf8") : null);
@@ -485,4 +486,46 @@ test("the guest and captain emails carry headers and a body the kit can copy for
     assert.ok(captain.body.startsWith(`Challenge ${derive(c).number} is coming up`));
     assert.match(toHtml(captain.body), /<ul>/);
     assert.ok(!guest.text.includes("From:") && !captain.text.includes("From:"));
+});
+
+// ---------------------------------------------------------------- the project leaders email
+
+const ANDREA_LOCATIONS = "#🇩🇪 '''Germany'''\n##Hamburg\n##Mecklenburg-Vorpommern\n##Niedersachsen\n##Sachsen-Anhalt\n##Schleswig-Holstein\n#🇺🇸 '''United States'''\n##Michigan";
+
+test("locations list from the Space page becomes country and place lines", () => {
+    assert.deepEqual(locationLines(ANDREA_LOCATIONS), ["Germany: Hamburg, Mecklenburg-Vorpommern, Niedersachsen, Sachsen-Anhalt, Schleswig-Holstein", "United States: Michigan"]);
+    assert.deepEqual(locationLines("#"), []);
+    assert.deepEqual(locationLines("#🇵🇱 '''Poland'''"), ["Poland"]);
+});
+
+test("project leaders email follows the real Challenge 12 email", () => {
+    const c = { ...challenge12(), locations: ANDREA_LOCATIONS };
+    const out = leadersEmail(c, derive(c));
+    assert.deepEqual(out.headers, [
+        ["To", "WikiTree's Project Leaders"],
+        ["Cc", "The WikiTree Team, the WikiTree Ambassadors group"],
+        ["Subject", "Help spread the word: next WikiTree Challenge (3-10 Dec) needs your projects!"],
+    ]);
+    const lines = out.text.split("\n");
+    assert.equal(lines[0], "Our next WikiTree Challenge is almost here, and we'd love your help getting the word out to your project members.");
+    assert.ok(lines[2].startsWith("This round (week 12, running 3-10 December) features [Andrea Bentschneider](https://www.wikitree.com/wiki/Bentschneider-5), "));
+    assert.ok(lines[2].includes(" As with every challenge, we start out in a small handful of countries"));
+    assert.ok(lines.includes("Here's where Andrea's cc7 stands so far:"));
+    assert.ok(lines.includes("* Germany: Hamburg, Mecklenburg-Vorpommern, Niedersachsen, Sachsen-Anhalt, Schleswig-Holstein"));
+    assert.ok(lines.includes("* United States: Michigan"));
+    assert.ok(lines.includes("👉 https://www.wikitree.com/g2g/2103482"));
+    assert.ok(lines.includes("Second, when members dig in with solid research and genuine collaboration, the Challenge becomes a living showcase of what we do best: a great example of #CollaborativeGenealogy and exactly why WikiTree is #WhereGenealogistsCollaborate."));
+    assert.equal(lines.at(-1), "Azure and the WikiTree Challenge team");
+    assert.ok(!out.text.includes("—") && !/@[a-z]+\.com|googlegroups/i.test(JSON.stringify(out)), "no em dashes, no group addresses");
+    const html = toHtml(out.text);
+    assert.match(html, /<a href="https:\/\/www\.wikitree\.com\/g2g\/2103482">/);
+    assert.match(html, /<ul><li>Germany: Hamburg/);
+});
+
+test("project leaders email: a two-month week and a missing country list", () => {
+    const c = { ...challenge12(), start: "2026-12-31", revealDate: "2027-01-14" };
+    const out = leadersEmail(c, derive(c));
+    assert.equal(out.headers[2][1], "Help spread the word: next WikiTree Challenge (31 Dec-7 Jan) needs your projects!");
+    assert.ok(out.text.includes("running 31 December-7 January"));
+    assert.ok(out.notes.some((n) => n.includes("country list is empty")));
 });
