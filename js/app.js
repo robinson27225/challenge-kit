@@ -10,6 +10,7 @@ import { g2gTitle, g2gBody, g2gAnswers, g2gFields } from "./blocks/g2g.js";
 import { guestEmail, captainRequestEmail } from "./blocks/emails.js";
 import { postRevealEmail } from "./blocks/reveal-email.js";
 import { leadersEmail } from "./blocks/leaders-email.js";
+import { gateEnabled, isUnlocked, checkCode, remember, forget } from "./gate.js";
 import { discordStart, discordTeamThread, discordExtractCommand } from "./blocks/discord.js";
 import { toHtml, toPlain, toElements } from "./richtext.js";
 import { buildIcs, eventDetails } from "./blocks/ics.js";
@@ -545,8 +546,57 @@ function wireToolbar() {
     });
 }
 
-async function start() {
-    document.querySelector("#Version").textContent = `Challenge Kit v${VERSION} (${RELEASED})`;
+function safeStorage() {
+    try {
+        return window.localStorage;
+    } catch {
+        return { getItem: () => null, setItem() { throw new Error("blocked"); }, removeItem() {} };
+    }
+}
+
+/** The unlock screen: the page stays closed until a team member types the code. */
+function showLock() {
+    const root = document.querySelector("#Lock");
+    const error = h("div", { class: "alert alert-danger mt-3", role: "alert", hidden: true, text: "That code did not work. Check it and try again." });
+    const input = h("input", { type: "password", class: "form-control", id: "UnlockCode", autocomplete: "off", autocapitalize: "off", spellcheck: "false", "aria-label": "Unlock code" });
+    const button = h("button", { type: "submit", class: "btn btn-primary" }, "Unlock");
+    const form = h("form", { class: "d-flex gap-2", novalidate: true }, input, button);
+    form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        button.disabled = true;
+        const ok = await checkCode(input.value);
+        button.disabled = false;
+        if (!ok) {
+            error.hidden = false;
+            input.select();
+            return;
+        }
+        remember(safeStorage());
+        root.hidden = true;
+        root.replaceChildren();
+        openApp();
+    });
+    root.replaceChildren(h("div", { class: "block", style: "max-width: 32rem" },
+        h("h2", { class: "h4", text: "This page is for the WikiTree Challenge team" }),
+        h("p", { text: "Type the team's unlock code to open the Challenge Kit. If you are on the team and do not have the code, ask Azure Robinson (Robinson-27225) or the Challenge leadership team." }),
+        h("label", { class: "form-label", for: "UnlockCode", text: "Unlock code" }),
+        form,
+        error,
+        h("p", { class: "form-text mt-3", text: "This computer remembers the code until you choose Lock this page (bottom of the page)." })));
+    root.hidden = false;
+    input.focus();
+}
+
+async function openApp() {
+    document.querySelector("#Main").hidden = false;
+    if (gateEnabled()) {
+        const lockButton = document.querySelector("#LockPage");
+        lockButton.hidden = false;
+        lockButton.addEventListener("click", () => {
+            forget(safeStorage());
+            window.location.reload();
+        });
+    }
     await finishLogin(api);
     renderLogin(document.querySelector("#Login"), api);
     buildForm();
@@ -555,6 +605,12 @@ async function start() {
     renderStatus();
     renderTab();
     if (state.c.guest.id) runLookup();
+}
+
+function start() {
+    document.querySelector("#Version").textContent = `Challenge Kit v${VERSION} (${RELEASED})`;
+    if (isUnlocked(safeStorage())) openApp();
+    else showLock();
 }
 
 start();

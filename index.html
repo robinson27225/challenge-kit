@@ -21,7 +21,9 @@
     </div>
   </header>
 
-  <main class="container-xxl my-4">
+  <div id="Lock" class="container-xxl my-4" hidden></div>
+
+  <main id="Main" class="container-xxl my-4" hidden>
     <div id="Status"></div>
     <div class="row">
       <section class="col-lg-4 mb-lg-0 mb-3" aria-label="Challenge details">
@@ -42,7 +44,7 @@
 
   <footer class="kit-footer">
     <div class="container-xxl d-flex flex-wrap justify-content-between gap-2">
-      <span id="Version"></span>
+      <span><span id="Version"></span> <button type="button" class="btn btn-link btn-sm p-0 align-baseline" id="LockPage" hidden>Lock this page</button></span>
       <span>Created by <a href="https://www.wikitree.com/wiki/Robinson-27225">Robinson-27225</a>. This page only reads from WikiTree; it never writes, posts, sends, or schedules anything.</span>
     </div>
   </footer>

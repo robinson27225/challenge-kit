@@ -4,14 +4,14 @@ Ready-to-paste text for the monthly WikiTree Challenge. Type in the guest's Wiki
 writes the hold templates, the Space page, the Calendar section, the G2G post and its eight answers, the guest email, the
 captain request email, a calendar file, and a checklist with dates counted from kick-off.
 
-**Version 0.3.2 is ready for you to upload and try. It is not released yet.**
+**Version 1.0.0, released 5 December 2026.**
 
 The kit only reads from WikiTree. It never writes to WikiTree, and it never posts, sends, or schedules anything. You paste,
 post, send, and import everything yourself.
 
 ## How to use it
 
-1. Open the page (bookmark it). The footer shows the version.
+1. Open the page (bookmark it) and type the team **unlock code** (the computer remembers it; **Lock this page** in the footer forgets it). The footer shows the version.
 2. Enter the **guest's WikiTree ID** and press **Look up**. The eight great-grandparents appear on the first tab, with a note
    on any that are private, missing, or living. Those are left out of every block, and the note says why.
 3. Pick the **kick-off Thursday**. The year, challenge number, and reveal date fill in (change them if they are wrong). Choose the
@@ -36,6 +36,14 @@ file all use it.
 | Discord | The `#current-challenge` starting message, the Team Assistance thread message, and the ChatExtract command |
 | Calendar file | A `.ics` file for the three Zooms and the reveal (import it yourself) |
 | Checklist | Your working checklist, dated from kick-off, with a copy for Google Sheets |
+
+### The unlock code
+
+The page opens only after the team's unlock code is typed. Capitals, spaces, and hyphens do not matter. The code is not in any
+file: `js/config.js` holds only a salted, slow hash of it. To change the code (for example if it gets out), ask Claude for a new
+one: it replaces the three `GATE` values in `js/config.js`, you upload `js/config.js`, and every browser asks again. This is a
+soft gate that keeps casual visitors out, not strong security, because the page is static files that anyone with the address
+can read.
 
 ### Saving your work
 
@@ -68,6 +76,7 @@ js/checklist.js
 js/config.js
 js/dates.js
 js/derive.js
+js/gate.js
 js/login.js
 js/richtext.js
 js/state.js
@@ -97,7 +106,7 @@ The lookup works once the files are on the Apps server.
 npm test
 ```
 
-82 tests (run on Node 26; no packages to install). They check each block against your real Challenge 12 examples. The private examples (the guest
+88 tests (run on Node 26; no packages to install). They check each block against your real Challenge 12 examples. The private examples (the guest
 email with the StreamYard link) are read from `~/code/docs/challenge-kit/examples/`; the tests that need them are skipped
 if the files are missing.
 

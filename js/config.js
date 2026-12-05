@@ -1,7 +1,7 @@
 // Version and standing details. To release: change VERSION and RELEASED here, "version" in package.json,
 // and add an entry to CHANGELOG.md (a test checks that the first two agree).
-export const VERSION = "0.3.2";
-export const RELEASED = "Not yet released";
+export const VERSION = "1.0.0";
+export const RELEASED = "Released 5 December 2026";
 
 export const APP_ID = "ChallengeKit";
 export const ET = "America/New_York";
@@ -18,6 +18,10 @@ export const STANDING = {
     // The WikiTree Challenge bounty Google Sheet for the year (one tab per challenge). Typed into the page, not stored here.
     bountySheetUrl: "",
 };
+
+// The unlock code the page asks for (see js/gate.js). Only a salted, slow hash is stored here, never the code. To change the
+// code, ask Claude to make a new one: it replaces these three values, and every browser is asked again.
+export const GATE = { salt: "d3c999ad5002901ed189b0d2dd8b6ad8", iterations: 300000, hash: "3382831e61d5983f073f227167ba9497fe051557973c00125e619007c755870d" };
 
 // The challenge YouTube playlist for each year (the reveal and replay links carry it). A box on the page can override it.
 export const PLAYLISTS = {

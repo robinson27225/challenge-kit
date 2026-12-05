@@ -1,10 +1,21 @@
 # Changelog
 
-Versions are `0.x` while the app is being tried. The current version is shown in the page footer. To release: change `VERSION`
+Versions before 1.0.0 were the app being tried (0.3.0 was the first one uploaded to the Apps server). The current version is shown in the page footer. To release: change `VERSION`
 and `RELEASED` in `js/config.js`, `version` in `package.json`, and add an entry here (a test checks that they agree).
 Documentation-only changes (README) do not get a new version.
 
-## 0.3.2 (Not yet released: ready for you to upload and try)
+## 1.0.0 (Released 5 December 2026)
+The first release. The footer now says "Released 5 December 2026".
+- **Unlock code.** The page asks for the team's unlock code before it opens, so it is only reachable by team members. Only a
+  salted, slow hash of the code is stored in `js/config.js`; the code itself is in no file. A computer remembers the code until you
+  choose **Lock this page** (footer). Changing the code locks every browser again. This is a soft gate: the page is static files, so
+  someone who reads the source could get around it. The page holds nothing private (the guest details are public WikiTree
+  information, and what you type stays in your own browser).
+- Nothing else in the kit changed from 0.3.2. The Claude skill `challenge-guest-prep` (outside the kit) now matches the bounty
+  sheet, whose 12 tabs and Template are all identical (Connection rows 4 to 15, Brick Wall 20 to 28, Discovery 33 to 49, a Grand
+  Total, and the points formulas 15, 25, and 10 in every row, shown only when a researcher ID is in column A).
+
+## 0.3.2 (before the first release)
 Changes after you tried the calendar file from 0.3.1.
 - **Calendar file:** the Location is the bare Zoom link again (what the live events have), and the three Zoom sessions now also
   have the Zoom link in the description, on a second line after the G2G link. Google Calendar moves a Zoom link out of Location
@@ -18,7 +29,7 @@ Changes after you tried the calendar file from 0.3.1.
   (they are uploaded to a public server): the To and Cc lines use the names Gmail already knows.
 - The checklist step "Project leaders email to the Google group" now opens the Emails tab.
 
-## 0.3.1 (Not yet released: ready for you to upload and try)
+## 0.3.1 (before the first release)
 Changes after you tried 0.3.0 on the Apps server.
 - **Removed Copy HTML code.** Only **Copy formatted** is left (it worked for you; the HTML one did not).
 - **All three emails now copy formatted**, the same way as the after-reveal email: the guest links and details, the after-reveal
@@ -32,7 +43,7 @@ Changes after you tried 0.3.0 on the Apps server.
   location that was only a Zoom link into a "Join Zoom Meeting" button and leaving the Location field empty. This is my best guess
   at a fix and could not be tested against Google Calendar here: please import the new file and tell me what the event shows.
 
-## 0.3.0 (Not yet released: ready for you to upload and try)
+## 0.3.0 (uploaded 4 December 2026, before the first release)
 - **Discord tab (new).** The `#current-challenge` starting message (Discord timestamps, threads, links, the CC7 line, the Zoom and
   YouTube list), the WikiTree Team Assistance Needed thread message, and the ChatExtract terminal command with the channel ID and
   folder name filled in. The message matches your Challenge 12 message, including the real Unix times. The session lines have no link of their own: the WikiTree Zoom link at the top of the list covers every session.
@@ -46,7 +57,7 @@ Changes after you tried 0.3.0 on the Apps server.
 - A new Claude skill, `challenge-guest-prep` (outside the kit), writes the guest bio, intro, and where the connections reach from the
   CC7 CSV, saves a file the kit opens with **Open a saved file**, runs the chat extract, and loads the great-grandparent IDs and the point formulas (15, 25, 10, only when a participant ID is there) into the bounty tab.
 
-## 0.2.0 (Not yet released: ready for you to upload and try)
+## 0.2.0 (before the first release)
 Changes after you tried 0.1.0 on the Apps server.
 - **G2G is now formatted text, not Markdown.** The post and each answer are shown formatted. **Copy formatted** puts formatted text on
   the clipboard for the G2G editor; **Copy HTML code** is there in case the editor has a source view. Answers are the name as a link,
@@ -64,7 +75,7 @@ Changes after you tried 0.1.0 on the Apps server.
   ChatExtract wording; a Drive-link step and the after-reveal email step; the G2G post is labelled as the Monday a month before.
 - Space page: removed the "check the Resources lines" note (you confirmed them) and the kick-off line note is shorter.
 
-## 0.1.0 (Not yet released: ready for you to upload and try)
+## 0.1.0 (before the first release)
 First version. One page, one guest at a time. Nothing is written to WikiTree, nothing is posted, sent, or put on a calendar:
 the kit only produces text and one `.ics` file.
 - **Great-grandparents.** Reads the guest's three generations up (read-only WikiTree API) and lists the eight great-grandparents in
