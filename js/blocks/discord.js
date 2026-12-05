@@ -1,0 +1,69 @@
+// Discord: the starting message for the #current-challenge channel, the Team Assistance thread message, and the
+// chat extract command. The message follows Azure's real Challenge 12 message. Discord reads Markdown, and
+// <t:UNIX:R> or <t:UNIX:F> shows each person the time in their own time zone.
+import { checker } from "../derive.js";
+
+const stamp = (session) => Math.floor(session.ms / 1000);
+
+export function discordStart(c, d) {
+    const k = checker();
+    const g = c.guest;
+    const s = d.sessions;
+    const name = k.need(g.name, "Guest name");
+    const captain = k.need((c.captain.discord || "").trim().replace(/^@?/, "@").replace(/^@$/, ""), "Captain Discord name");
+    const g2g = k.need(d.g2gUrl, "G2G post ID");
+    const cc7Count = k.need(c.cc7Count, "CC7 count");
+    const cc7Degrees = `https://www.wikitree.com/apps/${g.id}#name=${g.id}&view=cc7&degrees=7`;
+    const cc7Plus = `https://plus.wikitree.com/default.htm?report=srch1&Query=CC7%3D${g.id}&MaxProfiles=5000`;
+    const kickoffLink = `https://www.youtube.com/watch?v=${c.kickoffReplayId}${d.listPart}`;
+    const regions = (c.discordRegions || "").trim();
+    if (!regions) k.note("The flags and region role line (like :flag_de: :flag_us: and @Germany) is empty. Type it in the Discord box of the form.");
+    const lines = [
+        "Hello @WT Challenge participants!",
+        `The next challenge is up!! Let's see how much we can do! Coming up <t:${stamp(s.kickoff)}:R>`,
+        `Week ${d.number}: [${name}](${d.guestUrl})`,
+        `Team captain: ${captain}`,
+        `[Scoresheet](${d.scoreUrl})`,
+        "**Threads:** [Category Needed]() | [Profiles Needed]() | [WikiTree Team Assistance Needed]()",
+        `[G2G post](${g2g}) | [Free space page](${d.spaceUrl}):`,
+        `[Connections & Brick walls](${d.spaceUrl}#Bounty_Opportunities)`,
+        `[Locations](${d.spaceUrl}#Locations)  within [${d.pn.poss} CC7](${cc7Degrees}) of [${cc7Count}](${cc7Plus})`,
+        ...(regions ? [regions] : []),
+        `[**Zoom/YouTube links**](${d.spaceUrl}#Event_Schedule_and_Links)  | [WikiTree Zoom](${d.zoomUrl})`,
+        c.kickoffReplayId ? `- [Kick-off](${kickoffLink}) replay <t:${stamp(s.kickoff)}:F>` : `- Kick-off <t:${stamp(s.kickoff)}:F>`,
+        `- Chat <t:${stamp(s.chat)}:F>`,
+        `- Wrap-up <t:${stamp(s.wrap)}:F>`,
+        d.revealWatchPlaylist ? `- [Reveal](${d.revealWatchPlaylist}) <t:${stamp(s.reveal)}:F>` : `- Reveal <t:${stamp(s.reveal)}:F>`,
+        "",
+        "",
+        `*Please* **remember** to wait until <t:${stamp(s.kickoff)}:F> to begin working on this challenge!`,
+    ];
+    if (!d.revealWatchPlaylist) k.note("The Reveal line has no link until the reveal YouTube video ID is in the form.");
+    k.note("The WikiTree Zoom link at the top of the list covers every session, so the session lines have no link of their own until a replay exists. Add a replay link by hand after the Chat and the Wrap-up, as you did for Challenge 12.");
+    k.note("The three thread links are left empty: make the threads the day before kick-off, then put each thread's link between the ( ) after its name.");
+    return { text: lines.join("\n"), notes: k.notes };
+}
+
+/** The message that starts the "WikiTree Team Assistance Needed" thread. Azure's wording. */
+export function discordTeamThread() {
+    return {
+        text: `During challenge weeks we expedite requests for privacy, lnab (last name at birth), and merges.
+
+check first to see if the profile manager is another challenge participant or if the profile is orphaned, you can adopt and make the needed change.
+
+@WikiTree Team members (usually @eowyntheelf and I) will get to these as we are able to.`.replace(/ \n/g, "\n"),
+        notes: ["In Discord, type the @ names so Discord turns them into mentions."],
+    };
+}
+
+/** The terminal command for ChatExtract (the read-only Discord bot), as Azure ran it for Challenge 11. */
+export function discordExtractCommand(c, d) {
+    const k = checker();
+    const channel = k.need(c.discordChannelId, "Discord channel ID");
+    k.note("Run it in a Terminal window, once before the Wrap-up and again before the Reveal. Re-running only fetches new messages, and --resync-days 7 picks up edits from the last week. Keep --threads on every run, or the thread messages drop out.");
+    k.note(`The folder name (${d.discordChannelName}) is built from the challenge number and the guest's name, like last month's. Rename the channel after the reveal to match.`);
+    return {
+        text: `cd ~/code/discord-extract && .venv/bin/dce export ${channel} --store discord-archive --out "$HOME/downloads/Discord Archive/WTC/${d.discordChannelName}" --format all --threads --attachments --resync-days 7`,
+        notes: k.notes,
+    };
+}
