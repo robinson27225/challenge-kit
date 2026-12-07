@@ -38,14 +38,14 @@ export function postRevealEmail(c, d) {
         "Azure and the WikiTree Challenge team",
     ];
     const cc = (c.standing.revealCc || "").trim();
-    if (!cc) k.note("The Cc line is a placeholder. Team members' personal addresses are not stored in the kit's files (they are uploaded to a public server). Type the addresses once under Standing details (saved in this browser only), or add Greg, Celia, and Eowyn in Gmail.");
+    if (!cc) k.note("The Cc line is a placeholder. Team members' personal addresses are not stored in the kit's files (they are uploaded to a public server). Press \"Fill from the Challenge Tracker\" once the bounty sheet helper link is in Standing details, or type the addresses under Standing details.");
     if (!extra.length) k.note("Guest-specific lines (a famous connection, a namesake, surname hubs, a book) go in the \"Extra resources\" box. They are added after the G2G line; move them in Gmail if you want a different order.");
     k.note(`The Discord channel name (#${d.discordChannelName}) is built from the challenge number and the guest's name. Check it against the real channel.`);
     k.note("The Interesting Finds line is the plain version. If you want \"including ...\" after it, add the sentence in Gmail.");
     return {
         text: lines.join("\n"),
         headers: [
-            ["To", "[GUEST EMAIL]"],
+            ["To", (c.guest.email || "").trim() || "[GUEST EMAIL]"],
             ["Cc", cc || `[${CC_NAMES.join(", ")}]`],
             ["Subject", `WikiTree Challenge Week ${d.number} Resources`],
         ],

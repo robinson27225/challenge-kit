@@ -74,7 +74,8 @@ Warmly,
 Azure Robinson
 WikiTree Challenge Coordinator`;
     k.note("The GEDCOM paragraph is copied from last month's email. Delete it if this guest did not send or promise a GEDCOM.");
-    return withHeaders([["To", "[GUEST EMAIL]"], ["Subject", "Your WikiTree Challenge: links and details"]], body, k.notes);
+    if (!g.email.trim()) k.note("No guest email in the form, so the To line is a placeholder. Fill it from the Challenge Tracker (button under the guest's WikiTree ID).");
+    return withHeaders([["To", g.email.trim() || "[GUEST EMAIL]"], ["Subject", "Your WikiTree Challenge: links and details"]], body, k.notes);
 }
 
 /** Header lines (shown above the body, not copied) plus the body. `text` keeps both in one piece, as the examples read.

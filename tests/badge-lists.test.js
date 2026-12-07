@@ -2,7 +2,7 @@
 // 2026) with made-up members, because the real page names living people and this repository is public.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { sheetId, csvUrl, participantsSource, bountySource, firstColumn, cleanIds, scoreboardRows, topFive, readList, BRICK_WALL_RANGE } from "../js/blocks/badge-lists.js";
+import { sheetId, csvUrl, csvRows, participantsSource, bountySource, challengeColumn, firstColumn, cleanIds, scoreboardRows, topFive, readList, BRICK_WALL_RANGE } from "../js/blocks/badge-lists.js";
 import { emptyChallenge, derive } from "../js/derive.js";
 import { autoFill } from "../js/state.js";
 
@@ -39,27 +39,35 @@ test("sheet links: the ID is taken from a Google Sheets link, and other text is 
     assert.equal(sheetId(""), "");
 });
 
-test("participants: column A of the year's Participants tab, rows for this challenge number", () => {
+test("participants: the ticks in the challenge's column (G is 12, R is 1) of the year's Participants tab", () => {
+    assert.deepEqual([12, 11, 1].map(challengeColumn), ["G", "H", "R"]);
     const src = participantsSource(challenge({ standing: { trackerUrl: TRACKER } }));
     const url = new URL(src.url);
     assert.equal(url.searchParams.get("sheet"), "2027 Participants");
-    assert.equal(url.searchParams.get("tq"), "select A where B = 1");
+    assert.equal(url.searchParams.get("tq"), "select A, R where R = 'X' or R = 'x' or A = 'WikiTree ID'");
     assert.equal(url.searchParams.get("tqx"), "out:csv");
     assert.match(participantsSource(challenge()).need, /Challenge Tracker link/);
+    assert.match(participantsSource(challenge({ number: "13", standing: { trackerUrl: TRACKER } })).need, /1 to 12/);
 });
 
-test("bounty hunters: the Brick Wall rows of the tab named for the challenge number", () => {
-    const src = bountySource(challenge({ number: "12", standing: { bountySheetUrl: BOUNTY } }));
-    const url = new URL(src.url);
-    assert.equal(url.searchParams.get("sheet"), "12");
-    assert.equal(url.searchParams.get("range"), BRICK_WALL_RANGE);
+const SCRIPT = "https://script.google.com/macros/s/AKfycbExample/exec";
+
+test("bounty hunters: the Apps Script helper first, the sheet itself only if there is no helper", () => {
+    const viaScript = bountySource(challenge({ number: "12", standing: { bountyScriptUrl: SCRIPT, bountySheetUrl: BOUNTY } }));
+    assert.equal(viaScript.url, `${SCRIPT}?tab=12`);
+    assert.equal(viaScript.json, true);
+    const viaSheet = new URL(bountySource(challenge({ number: "12", standing: { bountySheetUrl: BOUNTY } })).url);
+    assert.equal(viaSheet.searchParams.get("sheet"), "12");
+    assert.equal(viaSheet.searchParams.get("range"), BRICK_WALL_RANGE);
     assert.equal(BRICK_WALL_RANGE, "A20:A28");
-    assert.match(bountySource(challenge()).need, /bounty sheet link/);
+    assert.match(bountySource(challenge()).need, /helper link/);
+    assert.match(bountySource(challenge({ standing: { bountyScriptUrl: "https://example.com/exec" } })).need, /helper link/);
 });
 
 test("csv: first column, with Google's quotes and doubled quotes", () => {
     assert.deepEqual(firstColumn('"Langholf-2"\n"O\'Brien-12"\n\n"Say ""hi""",x\n'), ["Langholf-2", "O'Brien-12", 'Say "hi"']);
     assert.ok(csvUrl("id123", "12", { range: "A1:A2" }).includes("headers=0"));
+    assert.deepEqual(csvRows('"Smith, John","x"\n"a""b",""\n'), [["Smith, John", "x"], ['a"b', ""]]);
 });
 
 test("cleanIds: bare IDs, links, and 'Name (ID)' are kept once, in order; headers and totals are dropped", () => {
@@ -92,12 +100,31 @@ test("readList: winners come from the Scoreboard address for the start date", as
 test("readList: a private sheet, a missing Scoreboard, and a blocked request each get a plain message", async () => {
     const c = challenge({ standing: { bountySheetUrl: BOUNTY, trackerUrl: TRACKER } });
     const d = derive(c);
-    assert.match((await readList("bounty", c, d, () => reply(401, "<!DOCTYPE html>"))).message, /private/);
+    assert.match((await readList("bounty", c, d, () => reply(401, "<!DOCTYPE html>"))).message, /private.*helper link/);
     assert.match((await readList("participants", c, d, () => reply(200, "<!DOCTYPE html><html>"))).message, /private/);
     assert.match((await readList("winners", c, d, () => reply(404, ""))).message, /no Scoreboard/);
     assert.match((await readList("winners", c, d, () => Promise.reject(new TypeError("Failed to fetch")))).message, /apps\.wikitree\.com/);
-    const ok = await readList("participants", c, d, () => reply(200, '"Langholf-2"\n"Robinson-27225"\n'));
+});
+
+test("readList: participants are the ticked rows, after checking the column is headed with the challenge number", async () => {
+    const c = challenge({ number: "12", standing: { trackerUrl: TRACKER } });
+    const d = derive(c);
+    const ok = await readList("participants", c, d, () => reply(200, '"WikiTree ID","12"\n"Langholf-2","X"\n"Robinson-27225","X"\n"Langholf-2","X"\n'));
     assert.deepEqual(ok.ids, ["Langholf-2", "Robinson-27225"]);
+    const wrong = await readList("participants", c, d, () => reply(200, '"WikiTree ID","11"\n"Langholf-2","X"\n'));
+    assert.equal(wrong.ok, false);
+    assert.match(wrong.message, /not headed 12 \(it says "11"\)/);
+});
+
+test("readList: bounty hunters from the Apps Script helper, and its own errors passed on", async () => {
+    const c = challenge({ number: "12", standing: { bountyScriptUrl: SCRIPT } });
+    const d = derive(c);
+    let asked = "";
+    const ok = await readList("bounty", c, d, (url) => ((asked = url), reply(200, JSON.stringify({ ids: ["Smith-1", "", "Smith-1", "Jones-2"], revealCc: "x" }))));
+    assert.equal(asked, `${SCRIPT}?tab=12`);
+    assert.deepEqual(ok.ids, ["Smith-1", "Jones-2"]);
+    assert.match((await readList("bounty", c, d, () => reply(200, JSON.stringify({ error: "No tab named 12." })))).message, /helper says: No tab named 12/);
+    assert.match((await readList("bounty", c, d, () => reply(200, "<html>sign in</html>"))).message, /web app link/);
 });
 
 test("readList: nothing is fetched until the link is filled in", async () => {
@@ -105,5 +132,5 @@ test("readList: nothing is fetched until the link is filled in", async () => {
     let called = false;
     const got = await readList("bounty", c, derive(c), () => ((called = true), reply(200, "")));
     assert.equal(called, false);
-    assert.match(got.message, /Fill in the bounty sheet link/);
+    assert.match(got.message, /Fill in the bounty sheet helper link/);
 });

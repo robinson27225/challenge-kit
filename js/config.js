@@ -1,6 +1,6 @@
 // Version and standing details. To release: change VERSION and RELEASED here, "version" in package.json,
 // and add an entry to CHANGELOG.md (a test checks that the first two agree).
-export const VERSION = "1.2.0";
+export const VERSION = "1.3.0";
 export const RELEASED = "Released 7 December 2026";
 
 export const APP_ID = "ChallengeKit";
@@ -20,6 +20,9 @@ export const STANDING = {
     // The WikiTree Challenge Tracker Google Sheet (participants for the Participants badge list). Typed into the page, never
     // stored here: anyone with its link can see participants' email addresses.
     trackerUrl: "",
+    // The bounty sheet's Apps Script web app (the "bounty sheet helper"): it hands out the Brick Wall IDs and the after-reveal
+    // Cc addresses, so the sheet stays private and the addresses stay out of these public files. Typed into the page.
+    bountyScriptUrl: "",
 };
 
 // The unlock code the page asks for (see js/gate.js). Only a salted, slow hash is stored here, never the code. To change the

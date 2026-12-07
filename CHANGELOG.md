@@ -4,6 +4,24 @@ Versions before 1.0.0 were the app being tried (0.3.0 was the first one uploaded
 and `RELEASED` in `js/config.js`, `version` in `package.json`, and add an entry here (a test checks that they agree).
 Documentation-only changes (README) do not get a new version.
 
+## 1.3.0 (Released 7 December 2026)
+- **Participants list fixed.** It now takes everyone with an X in the challenge's column of the year's Participants tab
+  (columns G to R are headed 12 down to 1), not the count in column B. Challenge 12 gives 37, as on the sheet. The kit checks
+  that the column is headed with the challenge number before it trusts the ticks.
+- **Bounty hunters through an Apps Script.** A small script on the bounty sheet (the "bounty sheet helper") hands the kit only
+  the Brick Wall IDs of one tab, so the sheet stays private. Set it up once a year and paste its link into Standing details.
+- **Fill from the Challenge Tracker** (button under the guest's WikiTree ID). Fills the empty boxes only:
+  - the guest's email and social handles, from the year's Calendar tab;
+  - the team captain's WikiTree ID (when empty), name, and email, from the WTC Captains tab (or the Participants tab for a
+    first-time captain);
+  - the after-reveal Cc addresses, from the bounty sheet helper.
+- **New boxes:** guest's email, team captain's email, and team captain's social handles. The guest's email fills the To line of
+  the guest email and the after-reveal email. All of these stay in your browser and your saved file, never in the uploaded files.
+
+## 1.2.1 (Released 7 December 2026, not uploaded)
+- **One copy button for the badge lists:** "Copy IDs, one per line", the form the Edit Badges page takes (you checked it on
+  7 December 2026). The "with commas" button is gone.
+
 ## 1.2.0 (Released 7 December 2026)
 - **Badge lists, ready to copy.** The Participants, Bounty hunters, and Winners cards on the Badges tab each have a "Get the list"
   button that reads the WikiTree IDs, shows how many people there are, and copies them one per line or with commas:

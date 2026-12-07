@@ -1,6 +1,7 @@
 // The page: a form on the left, one tab per ready-to-paste block on the right.
 // Everything stays in this browser. The network calls are the read-only WikiTree lookup and, on the Badges tab when asked,
-// reading the badge lists (the WikiTree+ Scoreboard and two Google Sheets; see js/blocks/badge-lists.js).
+// reading the badge lists (the WikiTree+ Scoreboard and two Google Sheets; see js/blocks/badge-lists.js), and, with the
+// "Fill from the Challenge Tracker" button, the guest's and captain's details (js/tracker.js).
 import { VERSION, RELEASED, REVEAL_OPTIONS, APP_ID } from "./config.js";
 import { derive } from "./derive.js";
 import { loadGreatGrandparents } from "./ancestors.js";
@@ -13,6 +14,7 @@ import { postRevealEmail } from "./blocks/reveal-email.js";
 import { leadersEmail } from "./blocks/leaders-email.js";
 import { badgeList, EDIT_BADGES_URL } from "./blocks/badges.js";
 import { readList, cleanIds } from "./blocks/badge-lists.js";
+import { trackerFills } from "./tracker.js";
 import { gateEnabled, isUnlocked, checkCode, remember, forget } from "./gate.js";
 import { discordStart, discordTeamThread, discordExtractCommand } from "./blocks/discord.js";
 import { toHtml, toPlain, toElements } from "./richtext.js";
@@ -105,7 +107,9 @@ const GROUPS = [
         title: "Guest",
         fields: [
             { path: "guest.id", label: "Guest's WikiTree ID", type: "text", placeholder: "Surname-123", lookup: true, help: "Or paste the profile's web address." },
+            { special: "tracker" },
             { path: "guest.name", label: "Guest's name", type: "text", help: "Filled from WikiTree when it can be read. A semi-private guest has to be typed." },
+            { path: "guest.email", label: "Guest's email", type: "text", help: "For the To line of the guest emails. Filled from the Calendar tab of the Challenge Tracker." },
             { path: "guest.pronoun", label: "Pronoun for the G2G post", type: "select", options: [["they", "they / their"], ["she", "she / her"], ["he", "he / his"]], help: "Pick the one the guest uses." },
             { path: "guest.city", label: "Guest's city", type: "text", placeholder: "Hamburg", help: "For the guest's local times in the email." },
             { path: "guest.tz", label: "Guest's time zone", type: "text", placeholder: "Europe/Berlin", list: "ZoneList", help: "Use the form Europe/Berlin or America/Chicago." },
@@ -146,6 +150,7 @@ const GROUPS = [
         fields: [
             { path: "captain.name", label: "Team captain's name", type: "text" },
             { path: "captain.id", label: "Team captain's WikiTree ID", type: "text" },
+            { path: "captain.email", label: "Team captain's email", type: "text", help: "Filled from the WTC Captains tab of the Challenge Tracker (or the Participants tab for a first-time captain)." },
             { path: "g2gId", label: "G2G post number", type: "text", placeholder: "2103482", help: "From the G2G address, once the post is published." },
             { path: "discordChannelId", label: "Discord channel ID", type: "text" },
             { path: "revealYoutubeId", label: "Reveal YouTube video ID", type: "text", placeholder: "D2I1nFGgnxE", help: "The part after v= in the address." },
@@ -153,6 +158,12 @@ const GROUPS = [
             { path: "greenRoomUrl", label: "Guest's green room link (StreamYard)", type: "text" },
             { path: "revealImagesUrl", label: "Reveal images link (Google Drive, shared with the guest after the reveal)", type: "text" },
         ],
+        more: {
+            title: "Team captain's social handles",
+            fields: [
+                ["facebook", "Facebook"], ["x", "X/Twitter"], ["instagram", "Instagram"], ["threads", "Threads"], ["bluesky", "Bluesky"], ["linkedin", "LinkedIn"], ["youtube", "YouTube"],
+            ].map(([key, label]) => ({ path: `captain.handles.${key}`, label, type: "text" })),
+        },
     },
     {
         title: "Discord",
@@ -181,7 +192,8 @@ const GROUPS = [
             { path: "standing.discordServerId", label: "Discord server ID", type: "text" },
             { path: "playlistId", label: "YouTube playlist ID (only to override)", type: "text", help: "Leave empty to use the playlist built in for the year (2026 and 2027)." },
             { path: "standing.bountySheetUrl", label: "Bounty sheet link (Google Sheet for the year)", type: "text", help: "Saved in this browser only. The sheet has one tab per challenge number." },
-            { path: "standing.trackerUrl", label: "Challenge Tracker link (Google Sheet)", type: "text", help: "For the Participants badge list. Saved in this browser only, never in the uploaded files (the sheet holds email addresses)." },
+            { path: "standing.trackerUrl", label: "Challenge Tracker link (Google Sheet)", type: "text", help: "For the Participants badge list and the guest's and captain's details. Saved in this browser only, never in the uploaded files (the sheet holds email addresses)." },
+            { path: "standing.bountyScriptUrl", label: "Bounty sheet helper link (Apps Script web app, ending in /exec)", type: "text", help: "Hands the kit the Brick Wall IDs and the after-reveal Cc addresses while the bounty sheet stays private. Saved in this browser only. Set up once a year (see the README)." },
             { path: "standing.revealCc", label: "Cc addresses for the after-reveal email", type: "text", help: "Greg, Celia, and Eowyn, separated by commas. Saved in this browser only, never in the uploaded files." },
         ],
     },
@@ -241,6 +253,37 @@ function revealControl() {
     return h("div", { class: "mb-3" }, h("div", { class: "form-label", text: "Reveal" }), radios, date);
 }
 
+/** "Fill from the Challenge Tracker": fills the empty boxes only, then says what it did. */
+function trackerControl() {
+    const status = h("div", { class: "form-text", "aria-live": "polite" });
+    const button = h("button", { type: "button", class: "btn btn-secondary btn-sm" }, "Fill from the Challenge Tracker");
+    button.addEventListener("click", async () => {
+        button.disabled = true;
+        status.textContent = "Reading the Challenge Tracker...";
+        const { fills, notes } = await trackerFills(state.c, (url, opts) => window.fetch(url, opts));
+        const filled = [];
+        const kept = [];
+        for (const [path, value] of fills) {
+            const now = String(getPath(state.c, path) ?? "").trim();
+            if (!now) {
+                setPath(state.c, path, value);
+                filled.push(path);
+            } else if (now !== value) kept.push(path);
+        }
+        syncInputs();
+        afterChange(false);
+        button.disabled = false;
+        const label = (p) => ({ "guest.email": "guest's email", "captain.email": "captain's email", "captain.id": "captain's WikiTree ID", "captain.name": "captain's name", "standing.revealCc": "after-reveal Cc" })[p] || (p.startsWith("guest.handles.") ? `guest's ${p.split(".").pop()}` : p);
+        status.textContent = "";
+        status.append(h("div", {},
+            h("div", { text: filled.length ? `Filled: ${filled.map(label).join(", ")}.` : "Nothing new to fill." }),
+            kept.length ? h("div", { text: `Left as you typed (the Tracker has something different): ${kept.map(label).join(", ")}.` }) : null,
+            notes.map((n) => h("div", { text: n })),
+        ));
+    });
+    return h("div", { class: "mb-3" }, button, status);
+}
+
 function buildForm() {
     const form = document.querySelector("#Form");
     form.textContent = "";
@@ -248,7 +291,7 @@ function buildForm() {
     const zones = h("datalist", { id: "ZoneList" }, ["Europe/London", "Europe/Berlin", "Europe/Paris", "Europe/Amsterdam", "Europe/Stockholm", "Europe/Warsaw", "America/New_York", "America/Chicago", "America/Denver", "America/Los_Angeles", "America/Toronto", "Australia/Sydney", "Australia/Perth", "Pacific/Auckland", "Africa/Johannesburg"].map((z) => h("option", { value: z })));
     form.append(zones);
     for (const group of GROUPS) {
-        const body = group.fields.map((def) => (def.special === "reveal" ? revealControl() : fieldControl(def)));
+        const body = group.fields.map((def) => (def.special === "reveal" ? revealControl() : def.special === "tracker" ? trackerControl() : fieldControl(def)));
         if (group.more) body.push(h("details", { class: "mb-2" }, h("summary", { class: "form-label", text: group.more.title }), h("div", { class: "pt-2" }, group.more.fields.map(fieldControl))));
         form.append(group.details ? h("details", { class: "form-group-box" }, h("summary", { text: group.title }), body) : h("fieldset", { class: "form-group-box" }, h("legend", { text: group.title }), body));
     }
@@ -468,7 +511,7 @@ function renderChecklist(c, d) {
 // Lists read or pasted on the Badges tab, kept while the page is open (key: badge, year, and challenge number).
 const badgeLists = new Map();
 
-/** The "Get the list" panel under a badge card: reads the IDs, shows them, and copies them one per line or with commas. */
+/** The "Get the list" panel under a badge card: reads the IDs, shows them, and copies them one per line (the form Edit Badges takes). */
 function listPanel(b, c, d) {
     const cacheKey = `${b.key}|${c.year}|${c.number}`;
     const saved = badgeLists.get(cacheKey) || { ids: [], rows: null, message: "", where: "", pasted: "" };
@@ -491,9 +534,8 @@ function listPanel(b, c, d) {
         const area = h("textarea", { class: "form-control form-control-sm mt-2", readonly: true, rows: Math.min(saved.ids.length + 1, 12), "aria-label": `${b.title} WikiTree IDs` });
         area.value = lines;
         const perLine = h("button", { type: "button", class: "btn btn-secondary btn-sm", onclick: () => copyText(lines, perLine) }, "Copy IDs, one per line");
-        const commas = h("button", { type: "button", class: "btn btn-secondary btn-sm", onclick: () => copyText(saved.ids.join(", "), commas) }, "Copy IDs, with commas");
         const count = `${saved.ids.length} ${saved.ids.length === 1 ? "person" : "people"}${saved.where ? `, from ${saved.where}` : ""}`;
-        out.append(h("div", { class: "d-flex flex-wrap align-items-center gap-2 mt-2" }, h("b", { text: count }), perLine, commas));
+        out.append(h("div", { class: "d-flex flex-wrap align-items-center gap-2 mt-2" }, h("b", { text: count }), perLine));
         if (saved.rows) out.append(h("ol", { class: "form-text mb-0 mt-1" }, saved.rows.map((r) => h("li", { value: r.place, text: `${r.name} (${r.id}), ${r.total} points` }))));
         out.append(area);
     };

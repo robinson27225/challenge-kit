@@ -4,7 +4,7 @@ Ready-to-paste text for the monthly WikiTree Challenge. Type in the guest's Wiki
 writes the hold templates, the Space page, the Calendar section, the G2G post and its eight answers, the guest email, the
 captain request email, a calendar file, and a checklist with dates counted from kick-off.
 
-**Version 1.2.0, released 7 December 2026.**
+**Version 1.3.0, released 7 December 2026.**
 
 The kit only reads from WikiTree. It never writes to WikiTree, and it never posts, sends, or schedules anything. You paste,
 post, send, and import everything yourself.
@@ -35,7 +35,7 @@ file all use it.
 | Emails | The Links & Details email to the guest, the project leaders email (to the Google groups), the Resources email to the guest after the reveal, and (last) the captain request to past captains. Each one has **Copy formatted**; paste it into Gmail |
 | Discord | The `#current-challenge` starting message, the Team Assistance thread message, and the ChatExtract command |
 | Calendar file | A `.ics` file for the three Zooms and the reveal (import it yourself) |
-| Badges | The five challenge badges: badge ID, the comment to copy (with its link written for the Edit Badges page), where the list of people comes from, and a link to Edit Badges. For the participants, bounty hunters, and winners, "Get the list" reads their WikiTree IDs (from the Challenge Tracker, the bounty sheet, and the WikiTree+ Scoreboard), ready to copy one per line or with commas, with a paste box when a sheet cannot be read. The Challenge Tracker and bounty sheet links are typed into Standing details and kept in the browser only |
+| Badges | The five challenge badges: badge ID, the comment to copy (with its link written for the Edit Badges page), where the list of people comes from, and a link to Edit Badges. For the participants, bounty hunters, and winners, "Get the list" reads their WikiTree IDs (the ticks in the challenge's column of the Challenge Tracker's Participants tab, the bounty sheet helper, and the WikiTree+ Scoreboard), ready to copy one per line (the form Edit Badges takes), with a paste box when a sheet cannot be read. The Challenge Tracker and bounty sheet helper links are typed into Standing details and kept in the browser only |
 | Checklist | Your working checklist, dated from kick-off and split into sub-sections, with a copy for Google Sheets |
 
 ### The unlock code
@@ -45,6 +45,28 @@ file: `js/config.js` holds only a salted, slow hash of it. To change the code (f
 one: it replaces the three `GATE` values in `js/config.js`, you upload `js/config.js`, and every browser asks again. This is a
 soft gate that keeps casual visitors out, not strong security, because the page is static files that anyone with the address
 can read.
+
+### Filling from the Challenge Tracker
+
+**Fill from the Challenge Tracker** (under the guest's WikiTree ID) fills the boxes that are still empty: the guest's email and
+social handles (from the year's Calendar tab, the row with the guest's Profile ID), the team captain's WikiTree ID, name, and
+email (the Captain column, then the WTC Captains tab, or the year's Participants tab for a first-time captain), and the
+after-reveal Cc addresses (from the bounty sheet helper). Anything you already typed is kept, and the page says when the Tracker
+has something different. Captains' social handles are not in the Tracker: type them under "Team captain's social handles".
+
+It needs two links in Standing details, both saved in this browser only (never in the uploaded files):
+- **Challenge Tracker link**: the Google Sheet's address. Anyone with that link can see participants' email addresses, so it is
+  never written into the kit's files.
+- **Bounty sheet helper link**: see below.
+
+### The bounty sheet helper (set up once a year)
+
+The bounty sheet stays private. A small Apps Script on it hands the kit only the Brick Wall Bounties IDs of one tab and the
+after-reveal Cc addresses. The script is kept outside this repository, in `~/code/docs/challenge-kit/bounty-sheet-helper.gs`,
+because it holds the Cc addresses; its first lines give the steps: open the bounty sheet, Extensions, Apps Script, paste the
+script, Save, Deploy as a Web app (Execute as: Me, Who has access: Anyone), allow it, and paste the web app link (it ends in
+`/exec`) into **Bounty sheet helper link**. Each year's new bounty sheet needs its own copy and its own link. To change the Cc
+addresses, edit them in the script and deploy a new version (the link stays the same).
 
 ### Saving your work
 
@@ -81,6 +103,7 @@ js/gate.js
 js/login.js
 js/richtext.js
 js/state.js
+js/tracker.js
 js/blocks/badge-lists.js
 js/blocks/badges.js
 js/blocks/calendar.js
@@ -109,7 +132,7 @@ The lookup works once the files are on the Apps server.
 npm test
 ```
 
-104 tests (run on Node 26; no packages to install). They check each block against your real Challenge 12 examples. The private examples (the guest
+112 tests (run on Node 26; no packages to install). They check each block against your real Challenge 12 examples. The private examples (the guest
 email with the StreamYard link) are read from `~/code/docs/challenge-kit/examples/`; the tests that need them are skipped
 if the files are missing.
 
@@ -123,9 +146,13 @@ then open `http://localhost:8000/`. Everything except the WikiTree lookup works 
 
 ## Privacy
 
-- The only network call is the read-only WikiTree lookup (the public API, and the Apps login if you press Apps).
-- Team members' personal email addresses are not in the files; the Cc box for the after-reveal email keeps them in your browser only.
-- Nothing you type leaves your browser. There is no analytics.
+- Network calls are all read-only and happen only when you press a button: the WikiTree lookup (and the Apps login if you press
+  Apps), "Fill from the Challenge Tracker", and "Get the list" on the Badges tab (the Challenge Tracker, the bounty sheet
+  helper, and the WikiTree+ Scoreboard).
+- No email address and no private sheet link is in the uploaded files (a test checks this). The guest's and captain's emails,
+  the Cc addresses, and the two sheet links stay in your browser and in your saved file. The Cc addresses live in the bounty
+  sheet helper in your Google account.
+- Nothing you type is sent anywhere. There is no analytics.
 - Only the guest's eight great-grandparents are looked up, and only living-status, names, and dates already public on WikiTree are used.
 
 ## Credits

@@ -19,10 +19,10 @@ export function emptyChallenge() {
         year: "", number: "", start: "", firstOfYear: false,
         times: { ...DEFAULT_TIMES }, revealDate: "", revealChoice: "thu",
         guest: {
-            id: "", name: "", pronoun: "they", city: "", tz: "", bio: "", intro: "", connections: "", notes: "",
+            id: "", name: "", email: "", pronoun: "they", city: "", tz: "", bio: "", intro: "", connections: "", notes: "",
             thanks: "", alreadyNoted: "", handles: { facebook: "", x: "", instagram: "", threads: "", bluesky: "", linkedin: "", youtube: "" },
         },
-        captain: { name: "", id: "", discord: "" },
+        captain: { name: "", id: "", email: "", discord: "", handles: { facebook: "", x: "", instagram: "", threads: "", bluesky: "", linkedin: "", youtube: "" } },
         cc7Count: "", discordRegions: "",
         g2gId: "", discordChannelId: "", revealYoutubeId: "", kickoffReplayId: "", greenRoomUrl: "",
         playlistId: "", revealImagesUrl: "", resourcesExtra: "", g2gTags: "",
