@@ -185,12 +185,13 @@ test("checklist: items carry the dates from Azure's list, and undated items stay
     assert.equal(items["h-wrap"].due, "2027-01-28");
     assert.equal(items["i-reveal-day"].due, "2027-02-04");
     assert.equal(items["j-highlights"].due, "2027-02-05");
-    // Halfway is the Sunday, Winding Down the Tuesday, and the midweek brick-wall step goes with the Halfway post.
+    // Halfway is the Sunday, Winding Down the Tuesday.
     assert.equal(items["h-post-halfway"].due, "2027-01-24");
-    assert.equal(items["h-brick"].due, "2027-01-24");
     assert.equal(items["h-post-winding"].due, "2027-01-26");
-    // Her list gives no date for this one, so the kit does not invent one.
-    assert.equal(items["h-recordings"].due, null);
+    // The steps after each Zoom fall on that Zoom's day.
+    assert.equal(items["h-kickoff-transcript"].due, "2027-01-21");
+    assert.equal(items["h-chat-upload"].due, "2027-01-23");
+    assert.equal(items["h-wrap-links"].due, "2027-01-28");
     assert.equal(items["j-follow-up"].tab, "emails");
     assert.ok(items["j-drive"], "Drive link step for the reveal images");
 });
@@ -200,7 +201,11 @@ test("checklist: the new items are there (chat extract twice, and the MVP step w
     const items = Object.fromEntries(buildChecklist(c, derive(c)).flatMap((s) => s.items).map((i) => [i.id, i]));
     assert.match(items["h-extract-1"].text, /ChatExtract.*before the wrap-up/);
     assert.match(items["i-extract-2"].text, /ChatExtract.*again, before the reveal/);
-    assert.match(items["i-mvp-ask"].text, /Space page markup.*Scoreboard.*Distances tab.*chat extract.*G2G post answers and comments/);
+    assert.match(items["h-mvp-ask"].text, /^Pick the MVP with Claude\. Give it the Space page markup.*Scoreboard.*Distances tab.*chat extract.*G2G post answers and comments, and the Kick-off and Weekend Chat Zoom transcripts$/);
+    assert.match(items["j-highlights-ask"].text, /^Draft the Highlights post with Claude\. Give it the same set again.*Kick-off, Weekend Chat, and Wrap-up Zoom transcripts$/);
+    assert.equal(items["j-highlights-ask"].due, "2027-02-05", "the Friday after the reveal");
+    assert.equal(items["i-mvp-ask"], undefined, "the MVP step moved from I to H");
+    assert.equal(items["i-highlights-ask"], undefined, "the Highlights draft is after the reveal");
     assert.equal(items["h-extract-1"].due, "2027-01-28");
 });
 
@@ -238,8 +243,84 @@ test("checklist: sheet rows have a header, one row per item, and the status from
     assert.ok(rows.every((r) => r.length === 6));
     const badges = rows.find((r) => r[2] === "g-badges");
     assert.deepEqual([badges[0], badges[1], badges[4], badges[5]], ["2027-1", "G. Wednesday before", "2027-01-20", "done"]);
-    assert.equal(rows.find((r) => r[2] === "h-brick")[4], "2027-01-24");
-    assert.equal(rows.find((r) => r[2] === "h-brick")[5], "open");
+    assert.equal(rows.find((r) => r[2] === "h-post-halfway")[4], "2027-01-24");
+    assert.equal(rows.find((r) => r[2] === "h-post-halfway")[5], "open");
+});
+
+// ---------------------------------------------------------------- checklist changes of 7 December 2026
+
+const allItems = (c) => buildChecklist(c, derive(c)).flatMap((s) => s.items.map((i) => ({ ...i, section: s.id })));
+
+test("checklist: wording fixes (great-grandparents, no Celia brick-wall step, Bounty spelling, social media posts, graphics names)", () => {
+    const c = mark();
+    const items = allItems(c);
+    const text = items.map((i) => i.text).join("\n");
+    assert.ok(!/2nd/i.test(text), "no 2nd great-grandparents");
+    assert.ok(!/Celia adds|left for Celia|brick wall bounties$/im.test(text));
+    assert.ok(!text.includes("Opportunties"));
+    assert.ok(!items.some((i) => i.id === "h-brick"));
+    assert.ok(!/(^|: )Post: /m.test(text), "every post says social media post");
+    const byId = Object.fromEntries(items.map((i) => [i.id, i]));
+    assert.equal(byId["c-post-open"].text, "Social media post: Registration Open Short");
+    assert.equal(byId["e-post-week-out"].text, "Social media post: Week Out");
+    assert.match(byId["b-tree"].text, /out to the great-grandparents before/);
+    assert.match(byId["c-graphics-1"].text, /-1\.png` \(Challenge Participant Graphic\) and `-2\.png` \(Interesting Finds Graphic\)/);
+    assert.equal(byId["c-space-bounty"].text, "Bounty Connections prefilled with the eight");
+});
+
+test("checklist: section C is split into sub-sections, each kept together", () => {
+    const c = mark();
+    const cItems = buildChecklist(c, derive(c)).find((s) => s.id === "C").items;
+    assert.ok(cItems.every((i) => i.group), "every C item has a sub-section");
+    const order = cItems.map((i) => i.group).filter((g, i, a) => g !== a[i - 1]);
+    assert.equal(new Set(order).size, order.length, "no sub-section is split in two");
+    assert.deepEqual(order, ["G2G post", "CC7", "Space page", "Calendars and the Help page", "Great-grandparents", "Graphics and headshot", "Reveal broadcast", "Guest and captain", "Social media"]);
+    assert.equal(cItems.at(-1).id, "c-post-open");
+});
+
+test("checklist: each Zoom has its four follow-up steps, and the MVP step is in H", () => {
+    const c = mark();
+    const items = allItems(c);
+    for (const [key, label] of [["kickoff", "Kick-off"], ["chat", "Weekend Chat"], ["wrap", "Wrap-up"]]) {
+        const steps = items.filter((i) => i.id.startsWith(`h-${key}-`));
+        assert.deepEqual(steps.map((i) => i.id), [`h-${key}-transcript`, `h-${key}-edit`, `h-${key}-upload`, `h-${key}-links`]);
+        assert.ok(steps.every((i) => i.section === "H" && i.group === label));
+        assert.match(steps[0].text, new RegExp(`^${label} transcript into the Zoom archive for challenge week 1$`));
+        assert.match(steps[3].text, /G2G post, the Space page, and the Discord starting message/);
+    }
+    // The MVP is picked and badged before the Wrap-up, where it is announced; the Highlights draft comes after the reveal.
+    const order = items.map((i) => i.id);
+    assert.ok(order.indexOf("h-extract-1") < order.indexOf("h-mvp-ask"));
+    assert.ok(order.indexOf("h-mvp-ask") < order.indexOf("h-mvp-badge"));
+    assert.ok(order.indexOf("h-mvp-badge") < order.indexOf("h-wrap"));
+    assert.equal(items.find((i) => i.id === "h-mvp-badge").section, "H");
+    assert.ok(order.indexOf("j-highlights-ask") === order.indexOf("j-highlights") - 1);
+});
+
+test("checklist: badges name the badge ID and where the list comes from, and link to the Edit Badges page", () => {
+    const c = mark();
+    const byId = Object.fromEntries(allItems(c).map((i) => [i.id, i]));
+    assert.match(byId["c-captain-badge"].text, /^Badge team captain \(`challenge_captain_27`\)/);
+    assert.match(byId["g-badges"].text, /^Badge participants \(`challenge_27`\): the IDs in column A of the Challenge Tracker where the challenge column matches challenge 1$/);
+    assert.match(byId["g-email-list"].text, /column F of the 2027 Participants tab of the Challenge Tracker, rows where the challenge column matches challenge 1/);
+    assert.match(byId["h-mvp-badge"].text, /`challenge_mvp_27`/);
+    assert.match(byId["i-winners-badge"].text, /`challenge_winner_27`\): the top five scorers on the Scoreboard/);
+    assert.match(byId["i-bounty-badge"].text, /`challenge_bounty_27`\): the researcher IDs in the Brick Wall Bounties section of bounty sheet tab 1/);
+    for (const id of ["c-captain-badge", "g-badges", "h-mvp-badge", "i-winners-badge", "i-bounty-badge"]) {
+        assert.equal(byId[id].href, "https://www.wikitree.com/wiki/Special:EditBadges");
+        assert.equal(byId[id].tab, "badges");
+    }
+    assert.equal(byId["i-winners"], undefined);
+});
+
+test("checklist: reveal outline page, and the Help page reveal link changes after the reveal", () => {
+    const c = mark();
+    const byId = Object.fromEntries(allItems(c).map((i) => [i.id, i]));
+    assert.equal(byId["i-outline"].href, "https://www.wikitree.com/wiki/Space:WikiTree_Challenge_Reveal");
+    assert.match(byId["i-outline"].text, /wiki markup for `Space:WikiTree_Challenge_Reveal`/);
+    assert.equal(byId["j-reveal-link"], undefined, "adding the reveal link is part of setup");
+    assert.match(byId["c-help-row"].text, /the reveal YouTube link shows the date and time, "4 Feb 1pm ET Reveal"/);
+    assert.equal(byId["j-help-reveal"].text, 'On `Help:WikiTree_Challenge`, change the reveal YouTube link text from the date and time ("4 Feb 1pm ET Reveal") to "Challenge #1"');
 });
 
 // ---------------------------------------------------------------- housekeeping

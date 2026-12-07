@@ -4,7 +4,7 @@ Ready-to-paste text for the monthly WikiTree Challenge. Type in the guest's Wiki
 writes the hold templates, the Space page, the Calendar section, the G2G post and its eight answers, the guest email, the
 captain request email, a calendar file, and a checklist with dates counted from kick-off.
 
-**Version 1.0.0, released 5 December 2026.**
+**Version 1.2.0, released 7 December 2026.**
 
 The kit only reads from WikiTree. It never writes to WikiTree, and it never posts, sends, or schedules anything. You paste,
 post, send, and import everything yourself.
@@ -35,7 +35,8 @@ file all use it.
 | Emails | The Links & Details email to the guest, the project leaders email (to the Google groups), the Resources email to the guest after the reveal, and (last) the captain request to past captains. Each one has **Copy formatted**; paste it into Gmail |
 | Discord | The `#current-challenge` starting message, the Team Assistance thread message, and the ChatExtract command |
 | Calendar file | A `.ics` file for the three Zooms and the reveal (import it yourself) |
-| Checklist | Your working checklist, dated from kick-off, with a copy for Google Sheets |
+| Badges | The five challenge badges: badge ID, the comment to copy (with its link written for the Edit Badges page), where the list of people comes from, and a link to Edit Badges. For the participants, bounty hunters, and winners, "Get the list" reads their WikiTree IDs (from the Challenge Tracker, the bounty sheet, and the WikiTree+ Scoreboard), ready to copy one per line or with commas, with a paste box when a sheet cannot be read. The Challenge Tracker and bounty sheet links are typed into Standing details and kept in the browser only |
+| Checklist | Your working checklist, dated from kick-off and split into sub-sections, with a copy for Google Sheets |
 
 ### The unlock code
 
@@ -80,6 +81,8 @@ js/gate.js
 js/login.js
 js/richtext.js
 js/state.js
+js/blocks/badge-lists.js
+js/blocks/badges.js
 js/blocks/calendar.js
 js/blocks/discord.js
 js/blocks/emails.js
@@ -106,7 +109,7 @@ The lookup works once the files are on the Apps server.
 npm test
 ```
 
-88 tests (run on Node 26; no packages to install). They check each block against your real Challenge 12 examples. The private examples (the guest
+104 tests (run on Node 26; no packages to install). They check each block against your real Challenge 12 examples. The private examples (the guest
 email with the StreamYard link) are read from `~/code/docs/challenge-kit/examples/`; the tests that need them are skipped
 if the files are missing.
 

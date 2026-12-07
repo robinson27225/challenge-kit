@@ -1,5 +1,6 @@
 // The page: a form on the left, one tab per ready-to-paste block on the right.
-// Everything stays in this browser. The only network call is the read-only WikiTree lookup.
+// Everything stays in this browser. The network calls are the read-only WikiTree lookup and, on the Badges tab when asked,
+// reading the badge lists (the WikiTree+ Scoreboard and two Google Sheets; see js/blocks/badge-lists.js).
 import { VERSION, RELEASED, REVEAL_OPTIONS, APP_ID } from "./config.js";
 import { derive } from "./derive.js";
 import { loadGreatGrandparents } from "./ancestors.js";
@@ -10,6 +11,8 @@ import { g2gTitle, g2gBody, g2gAnswers, g2gFields } from "./blocks/g2g.js";
 import { guestEmail, captainRequestEmail } from "./blocks/emails.js";
 import { postRevealEmail } from "./blocks/reveal-email.js";
 import { leadersEmail } from "./blocks/leaders-email.js";
+import { badgeList, EDIT_BADGES_URL } from "./blocks/badges.js";
+import { readList, cleanIds } from "./blocks/badge-lists.js";
 import { gateEnabled, isUnlocked, checkCode, remember, forget } from "./gate.js";
 import { discordStart, discordTeamThread, discordExtractCommand } from "./blocks/discord.js";
 import { toHtml, toPlain, toElements } from "./richtext.js";
@@ -178,6 +181,7 @@ const GROUPS = [
             { path: "standing.discordServerId", label: "Discord server ID", type: "text" },
             { path: "playlistId", label: "YouTube playlist ID (only to override)", type: "text", help: "Leave empty to use the playlist built in for the year (2026 and 2027)." },
             { path: "standing.bountySheetUrl", label: "Bounty sheet link (Google Sheet for the year)", type: "text", help: "Saved in this browser only. The sheet has one tab per challenge number." },
+            { path: "standing.trackerUrl", label: "Challenge Tracker link (Google Sheet)", type: "text", help: "For the Participants badge list. Saved in this browser only, never in the uploaded files (the sheet holds email addresses)." },
             { path: "standing.revealCc", label: "Cc addresses for the after-reveal email", type: "text", help: "Greg, Celia, and Eowyn, separated by commas. Saved in this browser only, never in the uploaded files." },
         ],
     },
@@ -439,7 +443,8 @@ function renderChecklist(c, d) {
     ];
     for (const s of sections) {
         out.push(h("section", { class: "check-section" }, h("h3", { text: `${s.id}. ${s.title}` }), s.note ? h("p", { class: "note", text: s.note }) : null,
-            s.items.map((it) => {
+            s.items.map((it, index) => {
+                const heading = it.group && it.group !== (s.items[index - 1] || {}).group ? h("h4", { class: "check-group", text: it.group }) : null;
                 const box = h("input", { class: "form-check-input mt-0", type: "checkbox", id: `chk-${it.id}` });
                 box.checked = Boolean(state.checked[it.id]);
                 const row = h("div", { class: `check-item${box.checked ? " done" : ""}` }, box,
@@ -454,10 +459,78 @@ function renderChecklist(c, d) {
                     const n = sections.reduce((count, sec) => count + sec.items.filter((i) => state.checked[i.id]).length, 0);
                     document.querySelector("#Progress").textContent = `${n} of ${total} done`;
                 });
-                return row;
+                return [heading, row];
             })));
     }
     return out;
+}
+
+// Lists read or pasted on the Badges tab, kept while the page is open (key: badge, year, and challenge number).
+const badgeLists = new Map();
+
+/** The "Get the list" panel under a badge card: reads the IDs, shows them, and copies them one per line or with commas. */
+function listPanel(b, c, d) {
+    const cacheKey = `${b.key}|${c.year}|${c.number}`;
+    const saved = badgeLists.get(cacheKey) || { ids: [], rows: null, message: "", where: "", pasted: "" };
+    badgeLists.set(cacheKey, saved);
+    const getLabel = { participants: "Get the list from the Challenge Tracker", bounty: "Get the list from the bounty sheet", winners: "Get the top five from the Scoreboard" }[b.key];
+    const pasteHelp = {
+        participants: `Or paste column A of the ${c.year} Participants tab (the rows for challenge ${d.number}):`,
+        bounty: `Or paste the Researcher's ID cells of the Brick Wall Bounties section (tab ${d.number} of the bounty sheet):`,
+        winners: "Or paste the top five names from the Scoreboard (with their WikiTree IDs):",
+    }[b.key];
+    const paste = h("textarea", { class: "form-control form-control-sm", rows: 3, "aria-label": pasteHelp });
+    paste.value = saved.pasted;
+    const details = h("details", { class: "mt-2" }, h("summary", { class: "form-text", text: "Paste the cells instead" }), h("p", { class: "form-text mb-1", text: pasteHelp }), paste);
+    const out = h("div");
+    const draw = () => {
+        out.textContent = "";
+        if (saved.message) out.append(h("div", { class: "alert alert-warning py-2 mt-2 mb-0", role: "alert", text: saved.message }));
+        if (!saved.ids.length) return;
+        const lines = saved.ids.join("\n");
+        const area = h("textarea", { class: "form-control form-control-sm mt-2", readonly: true, rows: Math.min(saved.ids.length + 1, 12), "aria-label": `${b.title} WikiTree IDs` });
+        area.value = lines;
+        const perLine = h("button", { type: "button", class: "btn btn-secondary btn-sm", onclick: () => copyText(lines, perLine) }, "Copy IDs, one per line");
+        const commas = h("button", { type: "button", class: "btn btn-secondary btn-sm", onclick: () => copyText(saved.ids.join(", "), commas) }, "Copy IDs, with commas");
+        const count = `${saved.ids.length} ${saved.ids.length === 1 ? "person" : "people"}${saved.where ? `, from ${saved.where}` : ""}`;
+        out.append(h("div", { class: "d-flex flex-wrap align-items-center gap-2 mt-2" }, h("b", { text: count }), perLine, commas));
+        if (saved.rows) out.append(h("ol", { class: "form-text mb-0 mt-1" }, saved.rows.map((r) => h("li", { value: r.place, text: `${r.name} (${r.id}), ${r.total} points` }))));
+        out.append(area);
+    };
+    const get = h("button", { type: "button", class: "btn btn-primary btn-sm" }, getLabel);
+    get.addEventListener("click", async () => {
+        get.disabled = true;
+        get.textContent = "Reading...";
+        const result = await readList(b.key, c, d, (url, opts) => window.fetch(url, opts));
+        Object.assign(saved, { ids: result.ok ? result.ids : [], rows: result.rows || null, where: result.where || "", message: result.ok ? (result.ids.length ? "" : "The list is empty.") : result.message });
+        get.disabled = false;
+        get.textContent = getLabel;
+        if (!result.ok) details.open = true;
+        draw();
+    });
+    paste.addEventListener("input", () => {
+        saved.pasted = paste.value;
+        Object.assign(saved, { ids: cleanIds([paste.value]), rows: null, where: "the cells you pasted", message: "" });
+        draw();
+    });
+    draw();
+    return h("div", { class: "id-list mt-3 pt-3 border-top" }, h("h4", { class: "check-group mt-0", text: `${b.title}: the WikiTree IDs` }), get, details, out);
+}
+
+function renderBadges(c, d) {
+    const cards = badgeList(c, d).map((b) => {
+        const open = h("a", { class: "btn btn-secondary btn-sm", href: EDIT_BADGES_URL, target: "_blank", rel: "noopener", text: "Edit Badges page" });
+        const idButton = h("button", { type: "button", class: "btn btn-secondary btn-sm", onclick: () => copyText(b.id, idButton) }, "Copy badge ID");
+        const notes = [`Who gets it: ${b.who}`, `When: ${b.when}.`];
+        const card = blockCard(`${b.title}: ${b.id}`, { text: b.comment, notes }, [open, idButton]);
+        if (["participants", "bounty", "winners"].includes(b.key)) card.append(listPanel(b, c, d));
+        return card;
+    });
+    return [
+        h("p", { text: "Award each badge on the Edit Badges page (sysops only): it takes any number of people at once, and the comment keeps its link. The Copy button copies the comment, with the link written as HTML for that page. For the participants, bounty hunters, and winners, \"Get the list\" reads their WikiTree IDs, ready to copy." }),
+        h("p", { class: "form-text", text: "The Award Badge page takes at most 15 people and drops the link from the comment, so use Edit Badges." }),
+        cards,
+    ];
 }
 
 const TABS = [
@@ -468,6 +541,7 @@ const TABS = [
     ["g2g", "G2G post", (c, d) => renderG2g(c, d), true],
     ["emails", "Emails", (c, d) => [richCard("Guest: links and details", guestEmail(c, d)), richCard("Project leaders and groups: help spread the word", leadersEmail(c, d)), richCard("Guest after the reveal: resources", postRevealEmail(c, d)), richCard("Past captains: captain request (not every challenge)", captainRequestEmail(c, d))], true],
     ["discord", "Discord", (c, d) => [blockCard("#current-challenge starting message", discordStart(c, d)), blockCard("WikiTree Team Assistance Needed thread message", discordTeamThread()), blockCard("Chat extract (ChatExtract) terminal command", discordExtractCommand(c, d))], true],
+    ["badges", "Badges", (c, d) => renderBadges(c, d), true],
     ["ics", "Calendar file", (c, d) => renderIcs(c, d), true],
     ["checklist", "Checklist", (c, d) => renderChecklist(c, d), true],
 ];

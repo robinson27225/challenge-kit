@@ -4,6 +4,51 @@ Versions before 1.0.0 were the app being tried (0.3.0 was the first one uploaded
 and `RELEASED` in `js/config.js`, `version` in `package.json`, and add an entry here (a test checks that they agree).
 Documentation-only changes (README) do not get a new version.
 
+## 1.2.0 (Released 7 December 2026)
+- **Badge lists, ready to copy.** The Participants, Bounty hunters, and Winners cards on the Badges tab each have a "Get the list"
+  button that reads the WikiTree IDs, shows how many people there are, and copies them one per line or with commas:
+  - Participants: column A of the year's Participants tab of the Challenge Tracker, for the rows of this challenge.
+  - Bounty hunters: the Researcher's ID cells of the Brick Wall Bounties section (rows 20 to 28) of the challenge's tab of the
+    bounty sheet.
+  - Winners: places 1 to 5 on the WikiTree+ Scoreboard, with names and points to check (a tie for fifth keeps everyone in it).
+- **Paste box for each list.** When a sheet cannot be read (the bounty sheet is private), paste the cells instead: the kit keeps
+  only the WikiTree IDs, once each.
+- **New Standing details box: Challenge Tracker link.** Saved in this browser only and never in the uploaded files, because anyone
+  with the link can see participants' email addresses. The kit asks Google only for column A of this challenge's rows.
+
+## 1.1.1 (Released 7 December 2026)
+- **MVP before the Wrap-up.** The chat extract, "Pick the MVP with Claude" (with the Kick-off and Weekend Chat transcripts), and
+  the MVP badge now come before the Wrap-up Zoom, where the MVP is announced.
+- **Highlights draft after the reveal.** "Draft the Highlights post with Claude" moved from I to J, due the Friday after the reveal,
+  just before the Highlights posts (with all three Zoom transcripts).
+- **Badges use the Edit Badges page** (sysops only): no 15-person limit, and the comment keeps its link. Every badge comment is now
+  written with the link as HTML, the way that page shows it (`<a href="/wiki/Help:WikiTree_Challenge">WikiTree Challenge</a>`),
+  and every badge step links to `Special:EditBadges`.
+- **MVP badge comment** added: your wording.
+- **Last step in J** now reads "Update the Challenge Tracker with the final stats from the Scoreboard" (was "Update the Tracker
+  and the project overview").
+
+## 1.1.0 (Released 7 December 2026)
+Checklist changes from your review of 7 December 2026.
+- **New Badges tab.** The five badges with their IDs (`challenge_captain_26`, `challenge_26`, `challenge_bounty_26`,
+  `challenge_winner_26`, `challenge_mvp_26`, with the year from the form), your comment for each ready to copy, where the list of
+  people comes from, and a link to the Award Badge page. The MVP comment is a placeholder until you send the wording.
+- **Section C is split into sub-sections:** G2G post, CC7, Space page, Calendars and the Help page, Great-grandparents, Graphics and
+  headshot, Reveal broadcast, Guest and captain, and Social media.
+- **Challenge week (H):** each Zoom (Kick-off, Weekend Chat, Wrap-up) has four follow-up steps: the transcript into the Zoom
+  archive for the week, download and edit the recording, upload the video, and link the replay from the G2G post, the Space page,
+  and Discord. The "Pick the MVP with Claude" step moved here from I, with the Zoom transcripts added to what you give Claude.
+- **Before the reveal (I):** a new step gives Claude the same set again, brought up to date, to help draft the Highlights post.
+  The MVP, Winners, and Bounty Hunters badges are three steps, each saying where the list comes from. The reveal outline step
+  links to `Space:WikiTree_Challenge_Reveal`.
+- **After the reveal (J):** "Reveal link added" is gone (adding it is part of setup, in the Help page row). A new step changes the
+  reveal link text on `Help:WikiTree_Challenge` from the date and time to "Challenge #N".
+- Badge steps: "Badge team captain", "Badge participants" (column A of the Challenge Tracker), and the participant email list
+  (column F of the year's Participants tab).
+- Wording: every "Post:" now says "Social media post:"; the last item in C is "Registration Open Short"; "2nd-great-grandparents"
+  is now "great-grandparents"; the graphics step names the Challenge Participant Graphic (-1) and Interesting Finds Graphic (-2);
+  the Celia brick-wall steps and the "keep the misspelling" note are gone.
+
 ## 1.0.0 (Released 5 December 2026)
 The first release. The footer now says "Released 5 December 2026".
 - **Unlock code.** The page asks for the team's unlock code before it opens, so it is only reachable by team members. Only a

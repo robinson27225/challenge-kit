@@ -17,6 +17,7 @@ import { guestEmail, captainRequestEmail, dateSpan } from "../js/blocks/emails.j
 import { postRevealEmail } from "../js/blocks/reveal-email.js";
 import { toHtml, toPlain, parse } from "../js/richtext.js";
 import { leadersEmail, locationLines } from "../js/blocks/leaders-email.js";
+import { badgeList } from "../js/blocks/badges.js";
 
 const EXAMPLES = process.env.CHALLENGE_KIT_EXAMPLES || path.join(os.homedir(), "code/docs/challenge-kit/examples");
 const example = (name) => (fs.existsSync(path.join(EXAMPLES, name)) ? fs.readFileSync(path.join(EXAMPLES, name), "utf8") : null);
@@ -528,4 +529,28 @@ test("project leaders email: a two-month week and a missing country list", () =>
     assert.equal(out.headers[2][1], "Help spread the word: next WikiTree Challenge (31 Dec-7 Jan) needs your projects!");
     assert.ok(out.text.includes("running 31 December-7 January"));
     assert.ok(out.notes.some((n) => n.includes("country list is empty")));
+});
+
+// ---------------------------------------------------------------- badges
+
+test("badges: IDs and comments follow Azure's wording, with the year from the form", () => {
+    const c = challenge12();
+    const list = Object.fromEntries(badgeList(c, derive(c)).map((b) => [b.key, b]));
+    // Written for Special:EditBadges, which keeps an HTML link in the comment (Azure, 7 December 2026).
+    const link = '<a href="/wiki/Help:WikiTree_Challenge">WikiTree Challenge</a>';
+    assert.equal(list.captain.id, "challenge_captain_26");
+    assert.equal(list.captain.comment, `Leader of a team in the ${link} in 2026.`);
+    assert.equal(list.participants.id, "challenge_26");
+    assert.equal(list.participants.comment, `Collaborated with one or more week-long ${link} teams in 2026.`);
+    assert.equal(list.bounty.id, "challenge_bounty_26");
+    assert.equal(list.bounty.comment, `Claimed a special point bounty in the ${link} in 2026.`);
+    assert.match(list.bounty.who, /Brick Wall Bounties section of tab 12 of the WTC Bounty 2026 sheet/);
+    assert.equal(list.winners.id, "challenge_winner_26");
+    assert.equal(list.winners.comment, `A highest-scoring member of a team in the ${link} in 2026.`);
+    assert.match(list.winners.who, /top five scorers/);
+    assert.equal(list.mvp.id, "challenge_mvp_26");
+    assert.equal(list.mvp.comment, `Most Valuable Player from the team for a week the ${link} in 2026.`);
+    const next = { ...challenge12(), year: "2027", number: "1", start: "2027-01-21", revealDate: "2027-02-04" };
+    assert.equal(badgeList(next, derive(next))[0].comment, `Leader of a team in the ${link} in 2027.`);
+    assert.equal(badgeList(next, derive(next))[0].id, "challenge_captain_27");
 });
