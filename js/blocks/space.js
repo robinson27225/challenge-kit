@@ -34,8 +34,14 @@ export function spacePage(c, d, slots = []) {
     const bio = k.need(g.bio, "Guest bio");
     const captainName = k.need(c.captain.name, "Captain name");
     const captainId = k.need(c.captain.id, "Captain WikiTree ID");
-    const g2g = k.need(c.g2gId, "G2G post ID");
+    const g2g = k.need(c.g2gId, "G2G registration post number");
     const channel = k.need(c.discordChannelId, "Discord channel ID");
+    // The collaboration post exists from kick-off morning; until then its lines say where it will be.
+    const collab = String(c.collabG2gId || "").trim();
+    const collaborate = collab
+        ? `*'''Collaborate''': {{G2GLink|${collab}}} '''|''' {{Discord|${c.standing.discordServerId}|${channel}}}`
+        : `*'''Collaborate''': {{Discord|${c.standing.discordServerId}|${channel}}} (the G2G collaboration post opens the morning of kick-off)`;
+    const claimIn = collab ? `the G2G collaboration post {{G2GLink|${collab}}}` : "the G2G collaboration post";
     const revealId = k.need(c.revealYoutubeId, "Reveal YouTube video ID");
     const s = d.sessions;
     const zoom = c.standing.zoomId;
@@ -43,9 +49,15 @@ export function spacePage(c, d, slots = []) {
     const noteLines = (g.notes || "").split("\n").map((l) => l.trim()).filter(Boolean);
     const notes = (noteLines.length ? noteLines : [""]).map((l) => `*${l}`).join("\n");
     const locations = (c.locations || "").trim() || "#";
-    const kickoffLine = c.kickoffReplayId
-        ? `*{{YouTube|${c.kickoffReplayId}|Kick-off replay|playlist=${tag}}}`
-        : `*{{Zoom|${zoom}|${s.kickoff.short} ${s.kickoff.etLabel}/${s.kickoff.utc} Kick-off}}`;
+    // Each session line is its Zoom link until its replay video ID is in the form, then the replay. This is the one place
+    // replays are linked: the G2G post and the Discord message point here.
+    const sessionLine = (replayId, session, label, replayLabel) =>
+        String(replayId || "").trim()
+            ? `*{{YouTube|${String(replayId).trim()}|${replayLabel}|playlist=${tag}}}`
+            : `*{{Zoom|${zoom}|${session.short} ${session.etLabel}/${session.utc} ${label}}}`;
+    const kickoffLine = sessionLine(c.kickoffReplayId, s.kickoff, "Kick-off", "Kick-off replay");
+    const chatLine = sessionLine(c.chatReplayId, s.chat, "Weekend Chat", "Weekend Chat replay");
+    const wrapLine = sessionLine(c.wrapReplayId, s.wrap, "Wrapup", "Wrap-up replay");
     const bounty = slots.filter((s) => s.status === "ok").map((s) => `#[[${s.wtid}|${s.full}]]`).join("\n");
 
     const text = `[[Category:WikiTree Challenge ${c.year} Work Pages]]
@@ -55,7 +67,8 @@ export function spacePage(c, d, slots = []) {
 *[[:Category:WikiTree Challenge Guest Stars]]
 *[[#Guest_Star|Guest Star]]: '''[[${g.id}|${guestName}]]'''
 *[${d.captainBadgeUrl} Team Captain]: [[${captainId}|${captainName}]]
-*'''Collaborate''': {{G2GLink|${g2g}}} '''|''' {{Discord|${c.standing.discordServerId}|${channel}}}
+*'''Sign up''': {{G2GLink|${g2g}}}
+${collaborate}
 *'''[${d.scoreUrl} Score sheet]''' - update once an hour, connections refresh twice an hour, though the score sheet won't reflect that
 === Guest Star ===
 
@@ -144,17 +157,17 @@ Share profiles for any military individuals here!
 
 === Bounty Opportunities ===
 ==== Connections ====
-: These links are added at the beginning of the week by [[Robinson-27225|Azure]] or [[Langholf-2|Eowyn]]. The first person who makes a unique connection for an individual wins the bounty points for that person. Remember to claim any connection bounties in the G2G Post
+: These links are added at the beginning of the week by [[Robinson-27225|Azure]] or [[Langholf-2|Eowyn]]. The first person who makes a unique connection for an individual wins the bounty points for that person. Remember to claim any connection bounties in ${claimIn}
 ${bounty}
 
 ==== Brick Walls ====
-:These links were added by [[Marsh-9608|Celia Marsh]]. Remember to claim any brick wall bounties in the G2G post! {{G2GLink|${g2g}}}
+:These links were added by [[Marsh-9608|Celia Marsh]]. Remember to claim any brick wall bounties in ${claimIn}!
 #
 
 === Event Schedule and Links ===
 ${kickoffLine}
-*{{Zoom|${zoom}|${s.chat.short} ${s.chat.etLabel}/${s.chat.utc} Weekend Chat}}
-*{{Zoom|${zoom}|${s.wrap.short} ${s.wrap.etLabel}/${s.wrap.utc} Wrapup}}
+${chatLine}
+${wrapLine}
 *{{YouTube|${revealId}|${s.reveal.short} ${s.reveal.etLabel} Reveal|playlist=${tag}}}
 
 === Outreach ===
@@ -183,7 +196,8 @@ The [[Space:WBE_Share_Page|WBE Share Page]] builds a shareable summary of what y
 ${RESOURCES(AC)}`;
 
     k.note("Set in the page settings, not in this markup: the guest's photo as the primary image, WikiTree_Media-4.jpg as the background, the project account as profile manager, and the trusted list (see the checklist).");
-    k.note("The kick-off line is the Zoom link with the date and time as its text, like the other two. After the kick-off, add the replay video ID to swap it for the replay line.");
+    if (!collab) k.note("The Collaborate line and the bounty claim lines name the G2G collaboration post without a link until its number is in the form. After posting it on kick-off morning, add the number and update those lines on the page.");
+    k.note("Each Zoom line is the Zoom link until its replay video ID is in the form (Kick-off, Weekend Chat, and Wrap-up boxes), then it becomes the replay. This page is the only place replays are linked: the G2G post and the Discord message point to its Event Schedule and Links section.");
     k.note("Brick Walls is left for Celia. Locations, Interesting Finds, Military, Free Space, Cemeteries, and the post links start empty, as the page does.");
     if (!bounty) k.note("The Bounty Connections list is empty until the great-grandparents are loaded.");
     return { text, notes: k.notes };

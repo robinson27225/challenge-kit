@@ -125,6 +125,7 @@ test("in summer the calendar times move with daylight saving (noon ET is 16:00 U
 
 test("Space page: every line comes from the real page, apart from the listed differences", { skip: needsExamples("space-page-challenge-12.txt") }, async () => {
     const c = challenge12();
+    c.collabG2gId = "2103482"; // Challenge 12 had one post for both; since 1.7.0 the kit writes a Sign up line and points bounty claims to the collaboration post
     const generated = spacePage(c, derive(c), await slotsForAndrea()).text;
     const sample = example("space-page-challenge-12.txt");
     const trimmed = (text) => text.split("\n").map((l) => l.trimEnd()); // trailing spaces do not show on a wiki page
@@ -136,10 +137,17 @@ test("Space page: every line comes from the real page, apart from the listed dif
     // Lines the kit writes that the real page does not have: the kick-off Zoom line (the real page had the replay by then)
     // and Minna Eggers' label with her death year, which WikiTree has now.
     const onlyInKit = generatedLines.filter((l) => !sampleSet.has(l));
-    assert.deepEqual(onlyInKit.sort(), ["#[[Eggers-1693|Minna Maria Catharina Eggers (1873-1935)]]", "*{{Zoom|83430757286|3 Dec Noon ET/5pm UTC Kick-off}}"]);
+    assert.deepEqual(onlyInKit.sort(), [
+        "#[[Eggers-1693|Minna Maria Catharina Eggers (1873-1935)]]",
+        "*'''Sign up''': {{G2GLink|2103482}}",
+        "*{{Zoom|83430757286|3 Dec Noon ET/5pm UTC Kick-off}}",
+        ": These links are added at the beginning of the week by [[Robinson-27225|Azure]] or [[Langholf-2|Eowyn]]. The first person who makes a unique connection for an individual wins the bounty points for that person. Remember to claim any connection bounties in the G2G collaboration post {{G2GLink|2103482}}",
+        ":These links were added by [[Marsh-9608|Celia Marsh]]. Remember to claim any brick wall bounties in the G2G collaboration post {{G2GLink|2103482}}!",
+    ].sort());
 
     // Lines on the real page that the kit leaves empty on purpose: what members and Azure added during the week.
     const addedDuringTheWeek = [
+        (l) => /Remember to claim any (connection|brick wall) bounties in the G2G [Pp]ost/.test(l), // reworded for the collaboration post (1.7.0)
         (l) => /^#(🇩🇪|🇺🇸) /.test(l),
         (l) => /^##(Hamburg|Mecklenburg-Vorpommern|Niedersachsen|Sachsen-Anhalt|Schleswig-Holstein|Michigan)$/.test(l),
         (l) => l.startsWith("#In the Ehrhardt Stammbaum"),
@@ -181,7 +189,7 @@ test("Space page: empty fields become visible placeholders with a note, not sile
     Object.assign(c, { year: "2027", number: "1", start: "2027-01-21", revealDate: "2027-02-04" });
     c.guest.id = "Burdack-1";
     const out = spacePage(c, derive(c), []);
-    for (const label of ["GUEST NAME", "GUEST BIO", "CAPTAIN NAME", "CAPTAIN WIKITREE ID", "G2G POST ID", "DISCORD CHANNEL ID", "REVEAL YOUTUBE VIDEO ID"]) {
+    for (const label of ["GUEST NAME", "GUEST BIO", "CAPTAIN NAME", "CAPTAIN WIKITREE ID", "G2G REGISTRATION POST NUMBER", "DISCORD CHANNEL ID", "REVEAL YOUTUBE VIDEO ID"]) {
         assert.ok(out.text.includes(`[${label}]`), `missing placeholder ${label}`);
         assert.ok(out.notes.some((n) => n.includes(label.toLowerCase().replace(/^./, (x) => x.toUpperCase())) || n.toUpperCase().includes(label)), `no note for ${label}`);
     }
@@ -189,11 +197,16 @@ test("Space page: empty fields become visible placeholders with a note, not sile
 
 // ---------------------------------------------------------------- G2G post
 
-test("G2G post matches the real post once the kick-off replay is added", { skip: needsExamples("g2g-post-challenge-12.txt") }, () => {
+test("G2G post matches the real post, with replays pointed to the Space page instead of linked", { skip: needsExamples("g2g-post-challenge-12.txt") }, () => {
     const c = { ...challenge12(), kickoffReplayId: "uTk9_sj9UKM" };
     const trimmed = (text) => text.split("\n").map((l) => l.trimEnd()).join("\n").trimEnd();
     // The real post's last line, "WikiTree profile: ...", is a separate field on the G2G form, so the body ends before it.
-    const realBody = trimmed(example("g2g-post-challenge-12.txt")).replace(/\n+WikiTree profile: .*$/, "");
+    // Since 1.6.0 the post keeps the kick-off Zoom line (no replay swap) and ends with a line pointing to the Space page.
+    const realBody = trimmed(example("g2g-post-challenge-12.txt"))
+        .replace(/\n+WikiTree profile: .*$/, "")
+        .replace("with details on how to get involved.", "with details on how to get involved. You can still sign up here after the week has started.")
+        .replace(/^\* \[Kick-off replay\]\(.*\)$/m, "* [3 Dec Noon ET/5pm UTC Kick-off](https://wikitree.zoom.us/j/83430757286)")
+        .concat("\n* Replays of the Zoom sessions go on the [challenge's Space page](https://www.wikitree.com/wiki/Space:WikiTree_Challenge_2026_Challenge_12#Event_Schedule_and_Links) after each session.");
     assert.equal(trimmed(g2gBody(c, derive(c)).text), realBody);
     assert.ok(!g2gBody(c, derive(c)).text.includes("WikiTree profile:"));
 });
@@ -340,7 +353,7 @@ test("after-reveal email matches the real Challenge 11 email (the guest-specific
     const extras = [find("* [Your connection to Queen"), find("* [Alan Greenspan]"), find("* Surname genealogy hubs"), find("* Parallel Lines")].map((i) => lines[i].slice(2));
     const c = emptyChallenge();
     Object.assign(c, {
-        year: "2026", number: "11", start: "2026-11-12", revealDate: "2026-11-26", g2gId: "2095643", discordChannelId: "1562136131133382799",
+        year: "2026", number: "11", start: "2026-11-12", revealDate: "2026-11-26", g2gId: "2095643", collabG2gId: "2095643", discordChannelId: "1562136131133382799",
         revealImagesUrl: "https://drive.google.com/file/d/1Nilu7VOYkRdZo7tXibpAJzLwkw1ueVve/view?usp=drive_link", resourcesExtra: extras.join("\n"),
     });
     Object.assign(c.guest, { id: "Greenspan-100", name: "Gideon Greenspan" });
@@ -418,7 +431,11 @@ test("Discord starting message matches the real Challenge 12 message", { skip: n
     const real = trim(example("discord-start-challenge-12.txt"))
         .replace(/\]\(https:\/\/discord\.com\/channels\/\d+\/\d+\)/g, "]()") // the threads are left empty: Azure pastes their links in
         .replace("- [Chat]() replay", "- Chat")
-        .replace("- [Wrap-up]()", "- Wrap-up");
+        .replace("- [Wrap-up]()", "- Wrap-up")
+        .replace("[G2G post](https://www.wikitree.com/g2g/2103482)", "[G2G sign-up post](https://www.wikitree.com/g2g/2103482)")
+        // Since 1.6.0 replays are linked on the Space page only: the message points there and the kick-off line stays plain.
+        .replace("[**Zoom/YouTube links**](https://www.wikitree.com/wiki/Space:WikiTree_Challenge_2026_Challenge_12#Event_Schedule_and_Links)  |", "[**Zoom links and replays**](https://www.wikitree.com/wiki/Space:WikiTree_Challenge_2026_Challenge_12#Event_Schedule_and_Links) (replays go on the Space page after each session) |")
+        .replace(/^- \[Kick-off\]\(.*\) replay (<t:\d+:F>)$/m, "- Kick-off $1");
     assert.equal(trim(discordStart(c, derive(c)).text), real);
 });
 
@@ -553,4 +570,75 @@ test("badges: IDs and comments follow Azure's wording, with the year from the fo
     const next = { ...challenge12(), year: "2027", number: "1", start: "2027-01-21", revealDate: "2027-02-04" };
     assert.equal(badgeList(next, derive(next))[0].comment, `Leader of a team in the ${link} in 2027.`);
     assert.equal(badgeList(next, derive(next))[0].id, "challenge_captain_27");
+});
+
+test("replays: each Space page Zoom line becomes its replay when its video ID is in; G2G and Discord never change", () => {
+    const before = challenge12();
+    const after = { ...challenge12(), kickoffReplayId: "kick1", chatReplayId: "chat2", wrapReplayId: " wrap3 " };
+    const space = spacePage(after, derive(after)).text;
+    assert.ok(space.includes("*{{YouTube|kick1|Kick-off replay|playlist=WTC2026}}\n*{{YouTube|chat2|Weekend Chat replay|playlist=WTC2026}}\n*{{YouTube|wrap3|Wrap-up replay|playlist=WTC2026}}"));
+    const half = { ...challenge12(), chatReplayId: "chat2" };
+    assert.match(spacePage(half, derive(half)).text, /\*\{\{Zoom\|\d+\|3 Dec Noon ET\/5pm UTC Kick-off\}\}\n\*\{\{YouTube\|chat2\|Weekend Chat replay\|playlist=WTC2026\}\}\n\*\{\{Zoom\|\d+\|10 Dec Noon ET\/5pm UTC Wrapup\}\}/);
+    assert.equal(g2gBody(after, derive(after)).text, g2gBody(before, derive(before)).text);
+    assert.equal(discordStart(after, derive(after)).text, discordStart(before, derive(before)).text);
+    assert.match(g2gBody(before, derive(before)).text, /Event_Schedule_and_Links\) after each session\.$/);
+});
+
+import { collabTitle, collabBody } from "../js/blocks/g2g.js";
+import { buildChecklist } from "../js/checklist.js";
+import { postRevealEmail as revealEmail2 } from "../js/blocks/reveal-email.js";
+
+test("two G2G posts: registration collects sign-ups; the collaboration post links back to it and holds the eight", () => {
+    const c = { ...challenge12(), collabG2gId: "2200001" };
+    const d = derive(c);
+    assert.equal(collabTitle(c, d).text, "2026 WikiTree Challenge 12: Research for Andrea Bentschneider happening now");
+    const collab = collabBody(c, d).text;
+    assert.match(collab, /\[registration post\]\(https:\/\/www\.wikitree\.com\/g2g\/2103482\) so we can count you in/);
+    assert.match(collab, /The answers below are her eight great-grandparents/);
+    assert.ok(!/post an answer below/.test(collab), "sign-ups go on the registration post, not here");
+    const reg = g2gBody(c, d).text;
+    assert.match(reg, /post an answer below.*You can still sign up here after the week has started\./);
+    assert.ok(!/great-grandparents/.test(reg));
+});
+
+test("two G2G posts: Space page, Discord, and the after-reveal email use the collaboration post once it exists", () => {
+    const before = challenge12();
+    const space0 = spacePage(before, derive(before)).text;
+    assert.ok(space0.includes("*'''Sign up''': {{G2GLink|2103482}}"));
+    assert.match(space0, /\*'''Collaborate''': \{\{Discord\|\d+\|\d+\}\} \(the G2G collaboration post opens the morning of kick-off\)/);
+    assert.match(discordStart(before, derive(before)).text, /^\[G2G sign-up post\]\(https:\/\/www\.wikitree\.com\/g2g\/2103482\) \| \[Free space page\]/m);
+    const after = { ...challenge12(), collabG2gId: "2200001" };
+    const space1 = spacePage(after, derive(after)).text;
+    assert.match(space1, /\*'''Collaborate''': \{\{G2GLink\|2200001\}\} '''\|''' \{\{Discord/);
+    assert.match(space1, /brick wall bounties in the G2G collaboration post \{\{G2GLink\|2200001\}\}!/);
+    assert.match(discordStart(after, derive(after)).text, /^\[G2G collaboration post\]\(https:\/\/www\.wikitree\.com\/g2g\/2200001\) \| \[Sign-up post\]\(https:\/\/www\.wikitree\.com\/g2g\/2103482\)/m);
+    assert.ok(revealEmail2(after, derive(after)).text.includes("[G2G challenge post](https://www.wikitree.com/g2g/2200001)"));
+});
+
+test("two G2G posts: checklist opens the collaboration post on kick-off morning, hides nothing, and closes both after the Highlights", () => {
+    const c = challenge12();
+    const items = buildChecklist(c, derive(c)).flatMap((s) => s.items);
+    const byId = Object.fromEntries(items.map((i) => [i.id, i]));
+    assert.equal(byId["g-g2g"], undefined, "no hiding step");
+    assert.ok(!items.some((i) => /\bhid(e|ing)\b/i.test(i.text)));
+    assert.equal(byId["h-collab"].due, c.start);
+    assert.match(byId["h-collab"].text, /morning, before the Zoom: G2G collaboration post with the eight great-grandparents/);
+    const order = items.map((i) => i.id);
+    assert.ok(order.indexOf("h-collab") < order.indexOf("h-kickoff"));
+    assert.ok(order.indexOf("j-highlights") < order.indexOf("j-late-signups"));
+    assert.ok(order.indexOf("j-late-signups") < order.indexOf("j-close-posts"));
+    assert.equal(byId["j-close-posts"].due, byId["j-highlights"].due);
+    assert.match(byId["j-close-posts"].text, /registration post and the collaboration post/);
+});
+
+test("checklist: daily late sign-ups and bounty steps name the WikiTree+ Team page buttons", () => {
+    const c = challenge12();
+    const byId = Object.fromEntries(buildChecklist(c, derive(c)).flatMap((s) => s.items).map((i) => [i.id, i]));
+    const team = "https://plus.wikitree.com/team.htm";
+    assert.match(byId["h-daily-signups"].text, /registration post.*Profiles tab of the Scoreboard.*participant badge.*then press Import users/);
+    assert.match(byId["h-daily-bounties"].text, /press Update results/);
+    assert.match(byId["i-scoreboard"].text, /press Update results/);
+    assert.match(byId["j-late-signups"].text, /Profiles tab.*then press Import users/);
+    for (const id of ["h-daily-signups", "h-daily-bounties", "i-scoreboard", "j-late-signups"]) assert.equal(byId[id].href, team, id);
+    assert.equal(byId["h-daily-signups"].dueLabel, "daily, 3 Dec to 10 Dec");
 });

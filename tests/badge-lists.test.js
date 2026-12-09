@@ -1,8 +1,9 @@
 // The badge lists on the Badges tab. The Scoreboard sample copies the layout of a real WikiTree+ Scoreboard page (Challenge 12,
 // 2026) with made-up members, because the real page names living people and this repository is public.
 import test from "node:test";
+import fs from "node:fs";
 import assert from "node:assert/strict";
-import { sheetId, csvUrl, csvRows, participantsSource, bountySource, challengeColumn, firstColumn, cleanIds, scoreboardRows, topFive, readList, BRICK_WALL_RANGE } from "../js/blocks/badge-lists.js";
+import { sheetId, csvUrl, csvRows, participantsSource, bountySource, challengeColumn, firstColumn, cleanIds, scoreboardRows, topFive, readList, compareSignups, checkSignups, profileRows, profileRowsFromText, profileCreators, checkProfiles, BRICK_WALL_RANGE } from "../js/blocks/badge-lists.js";
 import { emptyChallenge, derive } from "../js/derive.js";
 import { autoFill } from "../js/state.js";
 
@@ -46,11 +47,30 @@ test("participants: the ticks in the challenge's column (G is 12, R is 1) of the
     assert.equal(url.searchParams.get("sheet"), "2027 Participants");
     assert.equal(url.searchParams.get("tq"), "select A, R where R = 'X' or R = 'x' or A = 'WikiTree ID'");
     assert.equal(url.searchParams.get("tqx"), "out:csv");
-    assert.match(participantsSource(challenge()).need, /Challenge Tracker link/);
+    assert.match(participantsSource(challenge()).need, /Challenge Tracker helper link/);
     assert.match(participantsSource(challenge({ number: "13", standing: { trackerUrl: TRACKER } })).need, /1 to 12/);
 });
 
 const SCRIPT = "https://script.google.com/macros/s/AKfycbExample/exec";
+const TRACKER_SCRIPT = "https://script.google.com/macros/s/AKfycbTracker/exec";
+
+test("participants: the Tracker helper first, the Tracker link only if there is no helper", () => {
+    const src = participantsSource(challenge({ number: "12", standing: { trackerScriptUrl: TRACKER_SCRIPT, trackerUrl: TRACKER } }));
+    assert.equal(src.url, `${TRACKER_SCRIPT}?year=2027&participants=12`);
+    assert.equal(src.json, true);
+    assert.equal(participantsSource(challenge({ standing: { trackerScriptUrl: "https://example.com/exec" } })).need, "the Challenge Tracker helper link (Standing details)");
+});
+
+test("readList: participants from the Tracker helper, checked against the column's heading", async () => {
+    const c = challenge({ number: "12", standing: { trackerScriptUrl: TRACKER_SCRIPT } });
+    const d = derive(c);
+    const ok = await readList("participants", c, d, () => reply(200, JSON.stringify({ year: "2027", heading: "12", ids: ["Langholf-2", "Robinson-27225", "Langholf-2"] })));
+    assert.deepEqual(ok.ids, ["Langholf-2", "Robinson-27225"]);
+    const wrong = await readList("participants", c, d, () => reply(200, JSON.stringify({ heading: "11", ids: ["Langholf-2"] })));
+    assert.match(wrong.message, /Column G of the 2027 Participants tab is not headed 12 \(it says "11"\)/);
+    assert.match((await readList("participants", c, d, () => reply(200, JSON.stringify({ error: "There is no 2027 Participants tab." })))).message, /Tracker helper says: There is no 2027 Participants tab/);
+    assert.match((await readList("participants", c, d, () => reply(200, "<html>sign in</html>"))).message, /Tracker helper did not answer as expected/);
+});
 
 test("bounty hunters: the Apps Script helper first, the sheet itself only if there is no helper", () => {
     const viaScript = bountySource(challenge({ number: "12", standing: { bountyScriptUrl: SCRIPT, bountySheetUrl: BOUNTY } }));
@@ -133,4 +153,82 @@ test("readList: nothing is fetched until the link is filled in", async () => {
     const got = await readList("bounty", c, derive(c), () => ((called = true), reply(200, "")));
     assert.equal(called, false);
     assert.match(got.message, /Fill in the bounty sheet helper link/);
+});
+
+test("sign-ups: sorted into already ticked, on the tab but not ticked, and new (case and spaces ignored)", () => {
+    const r = compareSignups(["Ann-1\nbob-2", "https://www.wikitree.com/wiki/New_Person-9", "Ann-1", "not an id"], ["ann-1"], ["Ann-1", "Bob-2", "Cy-3"]);
+    assert.deepEqual(r, { ticked: ["Ann-1"], needsTick: ["bob-2"], newPeople: ["New_Person-9"] });
+});
+
+test("sign-ups: checked through the Tracker helper with the roster, and explained when they cannot be", async () => {
+    const c = challenge({ number: "1", standing: { trackerScriptUrl: TRACKER_SCRIPT } });
+    let asked = "";
+    const ok = await checkSignups(["Ann-1\nBob-2\nNew-9"], c, (url) => ((asked = url), reply(200, JSON.stringify({ heading: "1", ids: ["Ann-1"], allIds: ["Ann-1", "Bob-2"] }))));
+    assert.equal(asked, `${TRACKER_SCRIPT}?year=2027&participants=1&roster=1`);
+    assert.deepEqual(ok, { ok: true, col: "R", ticked: ["Ann-1"], needsTick: ["Bob-2"], newPeople: ["New-9"] });
+    assert.match((await checkSignups([""], c, () => assert.fail())).message, /Paste the WikiTree IDs/);
+    assert.match((await checkSignups(["Ann-1"], challenge({ standing: { trackerUrl: TRACKER } }), () => assert.fail())).message, /needs the Challenge Tracker helper link/);
+    assert.match((await checkSignups(["Ann-1"], c, () => reply(200, JSON.stringify({ heading: "1", ids: [] })))).message, /older version/);
+    assert.match((await checkSignups(["Ann-1"], c, () => reply(200, JSON.stringify({ heading: "2", ids: [], allIds: [] })))).message, /not headed 1/);
+});
+
+// The Profiles tab of a WikiTree+ Scoreboard, in its real shape (some cells closed with the wrong tag). Made-up IDs only.
+const PROFILES_HTML = `<table><tr><th>Profile</th><th>Generation</th><th>Connection</th><th>Creator</th><th>Participant</th></tr>
+<tr style="border: solid 1px;"><th><a href="https://www.wikitree.com/wiki/1">Example-10</a></a></th><td>13</td><td>Connection to <a href="#">Guest-1</a></th><td><a href="https://www.wikitree.com/wiki/2">Ann-1</a></th><td>yes</td></tr>
+<tr style="border: solid 1px;"><th><a href="#">Example-11</a></a></th><td>14</td><td>Connection to <a href="#">Guest-1</a></th><td><a href="#">Ann-1</a></th><td>yes</td></tr>
+<tr style="border: solid 1px;"><th><a href="#">Example-12</a></a></th><td>14</td><td>Connection to <a href="#">Guest-1</a></th><td><a href="#">O&#39;Late-7</a></th><td>no</td></tr>
+<tr style="border: solid 1px;"><th><a href="#">Example-13</a></a></th><td>15</td><td>Connection to <a href="#">Guest-1</a></th><td><a href="#">Bob-2</a></th><td>yes</td></tr></table>
+<p>Time taken: 0.36 s</p>`;
+
+test("Profiles tab: rows and creators, with WikiTree+'s participant flag", () => {
+    const rows = profileRows(PROFILES_HTML);
+    assert.equal(rows.length, 4);
+    assert.deepEqual(rows[2], { profile: "Example-12", creator: "O'Late-7", participant: false });
+    assert.deepEqual(profileCreators(rows), [
+        { id: "Ann-1", profiles: 2, participant: true },
+        { id: "Bob-2", profiles: 1, participant: true },
+        { id: "O'Late-7", profiles: 1, participant: false },
+    ]);
+});
+
+test("Profiles tab: checked against the Tracker, and still useful when the Tracker cannot be read", async () => {
+    const c = challenge({ number: "1", start: "2027-01-21", standing: { trackerScriptUrl: TRACKER_SCRIPT } });
+    const d = derive(c);
+    assert.equal(d.profilesUrl, "https://plus.wikitree.com/Challenges/WikiTreeChallenge/20270121/Profiles.htm");
+    const fetchFn = (url) => (url === d.profilesUrl ? reply(200, PROFILES_HTML) : reply(200, JSON.stringify({ heading: "1", ids: ["Ann-1"], allIds: ["Ann-1", "Bob-2"] })));
+    const r = await checkProfiles(c, d, fetchFn);
+    assert.equal(r.ok, true);
+    assert.deepEqual(r.notCounted, ["O'Late-7"]);
+    assert.deepEqual([r.ticked, r.needsTick, r.newPeople, r.col], [["Ann-1"], ["Bob-2"], ["O'Late-7"], "R"]);
+    const noHelper = challenge({ number: "1", start: "2027-01-21" });
+    const r2 = await checkProfiles(noHelper, derive(noHelper), (url) => (url.includes("Profiles.htm") ? reply(200, PROFILES_HTML) : assert.fail()));
+    assert.equal(r2.col, null);
+    assert.deepEqual(r2.notCounted, ["O'Late-7"]);
+    assert.match(r2.trackerNote, /Tracker helper link/);
+    assert.match((await checkProfiles(c, d, () => reply(404, ""))).message, /no Profiles tab for this challenge yet/);
+    assert.match((await checkProfiles(c, d, () => Promise.reject(new TypeError("Failed to fetch")))).message, /could not be read from this browser \(Failed to fetch\)\. Open the Profiles tab/);
+    assert.match((await checkProfiles(c, d, () => reply(200, "<table></table>"))).message, /No new profiles/);
+});
+
+test("Profiles tab: reads the real Challenge 12 report", { skip: !fs.existsSync(new URL("../../docs/challenge-kit/examples/profiles-challenge-12.htm", import.meta.url)) && "example file not here" }, () => {
+    const html = fs.readFileSync(new URL("../../docs/challenge-kit/examples/profiles-challenge-12.htm", import.meta.url), "utf8");
+    const rows = profileRows(html);
+    const creators = profileCreators(rows);
+    assert.equal(rows.length, 281);
+    assert.equal(creators.length, 12);
+    assert.equal(creators[0].profiles, 67);
+    assert.ok(creators.every((x) => x.participant));
+    assert.ok(creators.some((x) => x.id.includes("'")), "an apostrophe in an ID survives");
+});
+
+test("Profiles tab: a pasted copy of the page works when the browser cannot read WikiTree+", async () => {
+    const pasted = ["WikiTreeChallenge Profiles - Week 1", "Profile\tGeneration\tConnection\tCreator\tParticipant", "Example-10\t13\tConnection to Guest-1\tAnn-1\tyes", "Example-12\t14\tConnection to Guest-1\tO'Late-7\tno", "Time taken: 0.36 s"].join("\n");
+    assert.deepEqual(profileRowsFromText(pasted), [
+        { profile: "Example-10", creator: "Ann-1", participant: true },
+        { profile: "Example-12", creator: "O'Late-7", participant: false },
+    ]);
+    const c = challenge({ number: "1", start: "2027-01-21" });
+    const r = await checkProfiles(c, derive(c), () => assert.fail("no fetch when pasted"), pasted);
+    assert.deepEqual([r.ok, r.notCounted, r.creators.length], [true, ["O'Late-7"], 2]);
+    assert.match((await checkProfiles(c, derive(c), () => assert.fail(), "nothing useful")).message, /No rows found/);
 });

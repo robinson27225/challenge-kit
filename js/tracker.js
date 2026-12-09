@@ -2,7 +2,9 @@
 // Profile ID is the guest), the captain's WikiTree ID when it is empty (the same row), the captain's name and email
 // (the "WTC Captains" tab, or the year's Participants tab for a first-time captain), and the after-reveal Cc addresses
 // (kept in the Apps Script on the bounty sheet, never in these public files). Only empty boxes are filled.
-import { sheetId, csvUrl, csvRows } from "./blocks/badge-lists.js";
+// The Tracker is read through its Apps Script (the "Tracker helper"), so it can stay shared with the team only; without the
+// helper link, the old way (Google's CSV export of a sheet shared by link) is used.
+import { sheetId, csvUrl, csvRows, scriptLink, withParams } from "./blocks/badge-lists.js";
 
 // Calendar tab headers for each guest handle box (the kit has no Mastodon box).
 const HANDLE_HEADERS = { facebook: "Facebook", x: "Twitter", instagram: "Instagram", threads: "Threads", bluesky: "BlueSky", linkedin: "LinkedIn", youtube: "YouTube" };
@@ -22,7 +24,8 @@ export function rowsByHeader(csv, isHeader) {
 export async function trackerFills(c, fetchFn) {
     const fills = [];
     const notes = [];
-    const id = sheetId(c.standing.trackerUrl);
+    const helper = scriptLink(c.standing.trackerScriptUrl);
+    const id = helper ? "" : sheetId(c.standing.trackerUrl);
     const read = async (url) => {
         const res = await fetchFn(url, { credentials: "omit" });
         if (!res.ok) throw new Error(String(res.status));
@@ -30,8 +33,30 @@ export async function trackerFills(c, fetchFn) {
         if (/^\s*<!doctype html|^\s*<html/i.test(text)) throw new Error("private");
         return text;
     };
-    if (!id) notes.push("Add the Challenge Tracker link in Standing details to fill the guest's and captain's details.");
+    if (!helper && !id) notes.push("Add the Challenge Tracker helper link in Standing details to fill the guest's and captain's details.");
     let captainId = c.captain.id.trim();
+    if (helper && c.year) {
+        const guestId = c.guest.id.trim();
+        if (!guestId) notes.push("Fill in the guest's WikiTree ID first.");
+        else {
+            try {
+                const data = JSON.parse(await read(withParams(helper, { year: c.year, guest: guestId, ...(captainId ? { captain: captainId } : {}) })));
+                if (data.error) notes.push(`The Tracker helper says: ${data.error}`);
+                if (data.guestNote) notes.push(data.guestNote);
+                if (data.captainNote) notes.push(data.captainNote);
+                const row = data.guest || {};
+                if (row.Email) fills.push(["guest.email", row.Email]);
+                for (const [key, header] of Object.entries(HANDLE_HEADERS)) if (row[header]) fills.push([`guest.handles.${key}`, row[header]]);
+                if (row.Captain && !captainId) fills.push(["captain.id", row.Captain]);
+                if (data.captain && data.captain.email) {
+                    fills.push(["captain.email", data.captain.email]);
+                    if (data.captain.name) fills.push(["captain.name", data.captain.name]);
+                }
+            } catch (e) {
+                notes.push(`The Tracker helper could not be read (${e.message}). Check that its link is the web app link (ending in /exec) and that it is deployed for "Anyone".`);
+            }
+        }
+    }
     if (id && c.year) {
         const guestId = quoteId(c.guest.id.trim());
         if (!guestId) notes.push("Fill in the guest's WikiTree ID first.");
@@ -70,8 +95,8 @@ export async function trackerFills(c, fetchFn) {
             }
         }
     }
-    const script = String(c.standing.bountyScriptUrl || "").trim();
-    if (/^https:\/\/script\.google(usercontent)?\.com\//.test(script)) {
+    const script = scriptLink(c.standing.bountyScriptUrl);
+    if (script) {
         try {
             const data = JSON.parse(await (await fetchFn(script, { credentials: "omit" })).text());
             if (data.revealCc) fills.push(["standing.revealCc", data.revealCc]);

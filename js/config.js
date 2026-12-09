@@ -1,7 +1,7 @@
 // Version and standing details. To release: change VERSION and RELEASED here, "version" in package.json,
 // and add an entry to CHANGELOG.md (a test checks that the first two agree).
-export const VERSION = "1.3.0";
-export const RELEASED = "Released 7 December 2026";
+export const VERSION = "1.8.2";
+export const RELEASED = "Released 8 December 2026";
 
 export const APP_ID = "ChallengeKit";
 export const ET = "America/New_York";
@@ -20,6 +20,10 @@ export const STANDING = {
     // The WikiTree Challenge Tracker Google Sheet (participants for the Participants badge list). Typed into the page, never
     // stored here: anyone with its link can see participants' email addresses.
     trackerUrl: "",
+    // The Challenge Tracker's Apps Script web app (the "Tracker helper"): it hands out only participant IDs by tick, the
+    // guest's Calendar row, and a captain's name and email, so the Tracker can be shared with the team only. Typed into the
+    // page; when it is filled in, the kit reads through it instead of the Tracker link.
+    trackerScriptUrl: "",
     // The bounty sheet's Apps Script web app (the "bounty sheet helper"): it hands out the Brick Wall IDs and the after-reveal
     // Cc addresses, so the sheet stays private and the addresses stay out of these public files. Typed into the page.
     bountyScriptUrl: "",
@@ -32,7 +36,7 @@ export const GATE = { salt: "d3c999ad5002901ed189b0d2dd8b6ad8", iterations: 3000
 // The challenge YouTube playlist for each year (the reveal and replay links carry it). A box on the page can override it.
 export const PLAYLISTS = {
     2026: "PLEqK4ICkQWXT4Ko23lB2MKMx7AqZVU-d0",
-    2027: "PLPnOe6e5b-Qg", // as given by Azure; shorter than the usual 34-character playlist ID, so check the link once
+    2027: "PLPnOe6e5b-Qg", // confirmed by Azure (8 Dec 2026): newer YouTube playlist IDs are shorter
 };
 
 // The challenge team. IDs are from the pages Azure pasted and her morning brief.

@@ -11,11 +11,12 @@ export function discordStart(c, d) {
     const s = d.sessions;
     const name = k.need(g.name, "Guest name");
     const captain = k.need((c.captain.discord || "").trim().replace(/^@?/, "@").replace(/^@$/, ""), "Captain Discord name");
-    const g2g = k.need(d.g2gUrl, "G2G post ID");
+    const g2g = k.need(d.g2gUrl, "G2G registration post number");
+    const g2gLinks = d.collabUrl ? `[G2G collaboration post](${d.collabUrl}) | [Sign-up post](${g2g})` : `[G2G sign-up post](${g2g})`;
+    if (!d.collabUrl) k.note("The G2G collaboration post is added to the link line once its number is in the form (it is posted the morning of kick-off). Edit the message then.");
     const cc7Count = k.need(c.cc7Count, "CC7 count");
     const cc7Degrees = `https://www.wikitree.com/apps/${g.id}#name=${g.id}&view=cc7&degrees=7`;
     const cc7Plus = `https://plus.wikitree.com/default.htm?report=srch1&Query=CC7%3D${g.id}&MaxProfiles=5000`;
-    const kickoffLink = `https://www.youtube.com/watch?v=${c.kickoffReplayId}${d.listPart}`;
     const regions = (c.discordRegions || "").trim();
     if (!regions) k.note("The flags and region role line (like :flag_de: :flag_us: and @Germany) is empty. Type it in the Discord box of the form.");
     const lines = [
@@ -25,12 +26,12 @@ export function discordStart(c, d) {
         `Team captain: ${captain}`,
         `[Scoresheet](${d.scoreUrl})`,
         "**Threads:** [Category Needed]() | [Profiles Needed]() | [WikiTree Team Assistance Needed]()",
-        `[G2G post](${g2g}) | [Free space page](${d.spaceUrl}):`,
+        `${g2gLinks} | [Free space page](${d.spaceUrl}):`,
         `[Connections & Brick walls](${d.spaceUrl}#Bounty_Opportunities)`,
         `[Locations](${d.spaceUrl}#Locations)  within [${d.pn.poss} CC7](${cc7Degrees}) of [${cc7Count}](${cc7Plus})`,
         ...(regions ? [regions] : []),
-        `[**Zoom/YouTube links**](${d.spaceUrl}#Event_Schedule_and_Links)  | [WikiTree Zoom](${d.zoomUrl})`,
-        c.kickoffReplayId ? `- [Kick-off](${kickoffLink}) replay <t:${stamp(s.kickoff)}:F>` : `- Kick-off <t:${stamp(s.kickoff)}:F>`,
+        `[**Zoom links and replays**](${d.spaceUrl}#Event_Schedule_and_Links) (replays go on the Space page after each session) | [WikiTree Zoom](${d.zoomUrl})`,
+        `- Kick-off <t:${stamp(s.kickoff)}:F>`,
         `- Chat <t:${stamp(s.chat)}:F>`,
         `- Wrap-up <t:${stamp(s.wrap)}:F>`,
         d.revealWatchPlaylist ? `- [Reveal](${d.revealWatchPlaylist}) <t:${stamp(s.reveal)}:F>` : `- Reveal <t:${stamp(s.reveal)}:F>`,
@@ -39,7 +40,7 @@ export function discordStart(c, d) {
         `*Please* **remember** to wait until <t:${stamp(s.kickoff)}:F> to begin working on this challenge!`,
     ];
     if (!d.revealWatchPlaylist) k.note("The Reveal line has no link until the reveal YouTube video ID is in the form.");
-    k.note("The WikiTree Zoom link at the top of the list covers every session, so the session lines have no link of their own until a replay exists. Add a replay link by hand after the Chat and the Wrap-up, as you did for Challenge 12.");
+    k.note("The WikiTree Zoom link at the top of the list covers every session. Replays are linked on the Space page only, so this message needs no edits after the Zooms.");
     k.note("The three thread links are left empty: make the threads the day before kick-off, then put each thread's link between the ( ) after its name.");
     return { text: lines.join("\n"), notes: k.notes };
 }

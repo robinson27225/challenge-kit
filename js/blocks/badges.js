@@ -24,7 +24,7 @@ export function badgeList(c, d) {
             title: "Participants",
             id: `challenge_${yy}`,
             comment: `Collaborated with one or more week-long ${link} teams in ${year}.`,
-            who: `The WikiTree IDs in column A of the Challenge Tracker (${year} Participants tab), for the rows where the challenge column matches challenge ${n}.`,
+            who: `The WikiTree IDs in column A of the Challenge Tracker (${year} Participants tab), for the rows with an X in the column headed ${n} (columns G to R are headed 12 down to 1).`,
             when: "Wednesday before kick-off (section G)",
         },
         {

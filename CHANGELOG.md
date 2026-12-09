@@ -4,6 +4,77 @@ Versions before 1.0.0 were the app being tried (0.3.0 was the first one uploaded
 and `RELEASED` in `js/config.js`, `version` in `package.json`, and add an entry here (a test checks that they agree).
 Documentation-only changes (README) do not get a new version.
 
+## 1.8.2 (Released 8 December 2026)
+- "Check the Profiles tab" has a paste box for when the browser cannot read WikiTree+ ("Failed to fetch"): open the
+  Profiles tab, select everything, copy, paste, and check. The button then uses what was pasted and reads nothing from
+  WikiTree+. Tested with a copy of the real Challenge 12 report (all 281 rows read).
+
+## 1.8.1 (Released 8 December 2026)
+- "Check the Profiles tab": when WikiTree+ cannot be reached, the message now gives the browser's reason and says to try
+  again, instead of wrongly saying the kit is not on apps.wikitree.com.
+
+## 1.8.0 (Released 8 December 2026)
+- **New on the Badges tab: "Check the Profiles tab".** It reads the Profiles tab of this challenge's WikiTree+ Scoreboard
+  and lists everyone making new profiles, with how many each has made. Two lists to copy: people WikiTree+ does not count as
+  participants yet (badge them, then Import users on the Team page), and people not ticked on the Tracker (a new row, or an
+  X). If the Tracker helper cannot be read, the WikiTree+ part still shows. The kit only reads; you make the changes.
+  It works on apps.wikitree.com (WikiTree+ allows the kit there); a copy opened anywhere else cannot read the report.
+
+## 1.7.1 (Released 8 December 2026)
+- **Checklist: the WikiTree+ Team page steps.** A daily step from Kick-off to Wrap-up checks for late sign-ups on the G2G
+  registration post and on the Profiles tab of the Scoreboard. For each newcomer it lists the Tracker row and X, then the
+  participant badge (they only count once badged), then **Import users** on the WikiTree+ Team page. A second daily step and
+  the "Scoreboard and bounty points" step say to press **Update results** after giving bounty points, so the Scoreboard
+  picks them up. The last late sign-ups check, after the Highlights post, now covers the Profiles tab and Import users too.
+  Each of these steps links the Team page.
+
+## 1.7.0 (Released 8 December 2026)
+- **Two G2G posts per challenge, so nothing is hidden any more** (your new procedure, 8 December 2026):
+  - **Registration post**, the Monday about a month before kick-off. People sign up by answering it, all through the week
+    (the post now says they can still sign up after the week has started). It no longer holds the eight answers.
+  - **Collaboration post**, the morning of kick-off before the Zoom, titled "Research for ... happening now". It holds the
+    eight great-grandparents as answers, is where finds and bounty claims go, and sends anyone not signed up to the
+    registration post.
+  - Both close after the Highlights post.
+- **New box: G2G collaboration post number.** Once it is in, the Space page's Collaborate line and bounty claim lines, the
+  Discord message's G2G links, and the after-reveal email link to the collaboration post. The Space page also has a new
+  "Sign up" line for the registration post.
+- **Checklist:** the hide and unhide step is gone; a kick-off morning step posts the collaboration post; after the
+  Highlights post, a late sign-ups step (bookmark again, Tracker, badges) and then "Close both G2G posts". The key dates
+  list the collaboration post and the closing.
+- The G2G tab is now "G2G posts", with both posts and the eight answers under the collaboration post.
+
+## 1.6.0 (Released 8 December 2026)
+- **Replays are linked in one place: the Space page.** The G2G post ends with a line pointing to the Space page's Event
+  Schedule and Links section, and the Discord starting message's link reads "Zoom links and replays" (replays go on the Space
+  page after each session). Neither needs editing after the Zooms any more.
+- **New boxes: Weekend Chat and Wrap-up replay video IDs** (beside the Kick-off one). Each turns its Zoom line on the Space
+  page into the replay.
+- **Checklist:** after each Zoom, one step instead of three places: put the replay's video ID in the form and paste the updated
+  Event Schedule and Links section on the Space page.
+
+## 1.5.0 (Released 7 December 2026)
+- **Sign-ups from the G2G post** (top of the Badges tab). Paste the list from the new "Challenge sign-ups" bookmark and press
+  "Check against the Challenge Tracker": the kit sorts everyone who answered the registration post into new (add a row), on the
+  tab but not yet ticked (add an X in the challenge's column), and already ticked, each ready to copy. It only reads the
+  Tracker; you make the changes. Emails for new rows are still added by hand.
+- **The Challenge sign-ups bookmark** (kept outside the kit, in `~/code/docs/challenge-kit/`): on the G2G registration post it
+  lists the WikiTree ID of everyone who answered, leaving out your own answers, with a Copy button.
+- **Tracker helper version 2** adds the list of every WikiTree ID on the Participants tab (IDs only), which the check needs.
+  Paste the new script and deploy a new version; the link stays the same.
+- **New checklist step** on the Wednesday before: sign-ups into the Tracker, before hiding the participant answers.
+
+## 1.4.0 (Released 7 December 2026)
+- **The Challenge Tracker can be shared with the team only.** A small Apps Script on the Tracker (the "Tracker helper") hands
+  the kit only what it uses: the WikiTree IDs ticked for the challenge (no names or emails), the guest's Calendar row (email,
+  handles, and captain), and a team captain's name and email (only for someone on the WTC Captains tab or in the Calendar
+  tab's Captain column). "Fill from the Challenge Tracker" and the Participants "Get the list" read through it.
+- **New Standing details box: Challenge Tracker helper link.** Set up once; one link serves every year. The old Challenge
+  Tracker link box is used only while the helper link is empty (and only while the Tracker is shared by link).
+- **Checklist wording for participants** (Wednesday before, and the Participants badge card): the participants are the rows with
+  an X in the column headed with the challenge number on the year's Participants tab (columns G to R are headed 12 down to 1), the
+  same way "Get the list" reads them since 1.3.0.
+
 ## 1.3.0 (Released 7 December 2026)
 - **Participants list fixed.** It now takes everyone with an X in the challenge's column of the year's Participants tab
   (columns G to R are headed 12 down to 1), not the count in column B. Challenge 12 gives 37, as on the sheet. The kit checks

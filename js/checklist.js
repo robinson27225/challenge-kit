@@ -33,15 +33,17 @@ export function buildChecklist(c, d) {
     const inGroup = (group, items) => items.map((it) => ({ ...it, group }));
     const badge = { tab: "badges", href: EDIT_BADGES_URL, hrefText: "(Edit Badges page)" };
     const day = (iso) => `${weekdayName(iso).slice(0, 3)} ${dayMon(iso)}`;
-    // The steps after each Zoom: transcript, recording, upload, and the replay link in three places.
+    // The steps after each Zoom: transcript, recording, upload, and the replay link on the Space page (the only place it goes).
     const afterZoom = (key, label, iso) =>
         inGroup(label, [
             item(`h-${key}-transcript`, `${label} transcript into the Zoom archive for challenge week ${w.n}`, iso, { dueLabel: `after the ${label}` }),
             item(`h-${key}-edit`, `Download and edit the ${label} recording`, iso, { dueLabel: `after the ${label}` }),
             item(`h-${key}-upload`, `Upload the ${label} video to YouTube (public with the guest tagged if the guest was there, otherwise unlisted)`, iso, { dueLabel: `after the ${label}` }),
-            item(`h-${key}-links`, `Link the ${label} replay on YouTube from the G2G post, the Space page, and the Discord starting message`, iso, { dueLabel: `after the ${label}`, tab: "discord" }),
+            item(`h-${key}-links`, `Put the ${label} replay's video ID in the form and paste the updated Event Schedule and Links section on the Space page (the G2G post and Discord point there)`, iso, { dueLabel: `after the ${label}`, tab: "space" }),
         ]);
-    const handout = (zooms) => `the Space page markup, the Scoreboard, the Distances tab of the Scoreboard, the chat extract, the G2G post answers and comments, and the ${zooms} Zoom transcripts`;
+    // WikiTree+ Team page (team login): "Import users" adds late sign-ups to the Scoreboard, "Update results" pulls in the bounty sheet.
+    const team = { href: "https://plus.wikitree.com/team.htm", hrefText: "(WikiTree+ Team page)" };
+    const handout = (zooms) => `the Space page markup, the Scoreboard, the Distances tab of the Scoreboard, the chat extract, the G2G collaboration post answers and comments, and the ${zooms} Zoom transcripts`;
     const REGISTRATION = T(-31);
 
     const sections = [
@@ -84,7 +86,7 @@ export function buildChecklist(c, d) {
             note: "By about 31 days before kick-off.",
             items: [
                 ...inGroup("G2G post", [
-                    item("c-g2g", "G2G registration post, with the eight added as answers and then hidden (post it first: the other blocks need its number)", REGISTRATION, { tab: "g2g" }),
+                    item("c-g2g", "G2G registration post (post it first: the other blocks need its number). It only collects sign-ups: the eight go on the collaboration post on kick-off morning", REGISTRATION, { tab: "g2g" }),
                 ]),
                 ...inGroup("CC7", [
                     item("c-cc7-csv", "Get the CC7 CSV file from the CC7 Views app (the CSV button). It gives the starting CC7 count, the locations, and where the connections reach", REGISTRATION, { href: d.cc7Url, hrefText: "(open CC7 Views)" }),
@@ -145,9 +147,9 @@ export function buildChecklist(c, d) {
             id: "G",
             title: "Wednesday before",
             items: [
-                item("g-badges", `Badge participants (\`challenge_${w.yy}\`): the IDs in column A of the Challenge Tracker where the challenge column matches challenge ${w.n}`, T(-1), badge),
-                item("g-g2g", "On the G2G post, hide the participant answers and unhide the eight", T(-1), { tab: "g2g" }),
-                item("g-email-list", `Participant email list to the captain: column F of the ${w.year} Participants tab of the Challenge Tracker, rows where the challenge column matches challenge ${w.n} (BCC the participants; Eowyn, Aleš, Azure, Greg, and Celia in To)`, T(-1)),
+                item("g-signups", `Sign-ups into the Tracker: on the G2G registration post, click the "Challenge sign-ups" bookmark, check the list on the Badges tab, then add the new rows and the X's in the column headed ${w.n} of the ${w.year} Participants tab`, T(-1), { tab: "badges" }),
+                item("g-badges",`Badge participants (\`challenge_${w.yy}\`): the IDs in column A of the ${w.year} Participants tab of the Challenge Tracker, rows with an X in the column headed ${w.n} (columns G to R are headed 12 down to 1; "Get the list" on the Badges tab does this)`, T(-1), badge),
+                item("g-email-list", `Participant email list to the captain: column F of the ${w.year} Participants tab of the Challenge Tracker, rows with an X in the column headed ${w.n} (BCC the participants; Eowyn, Aleš, Azure, Greg, and Celia in To)`, T(-1)),
                 item("g-threads", "Discord threads (Team Assistance Needed, Profiles Needed, and Category Needed), with each thread's link pasted into the starting message", T(-1), { tab: "discord" }),
             ],
         },
@@ -156,8 +158,13 @@ export function buildChecklist(c, d) {
             title: "Challenge week",
             items: [
                 ...inGroup("Kick-off", [
+                    item("h-collab", `${day(T(0))} morning, before the Zoom: G2G collaboration post with the eight great-grandparents added as answers. Put its number in the form, then update the Collaborate and bounty lines on the Space page and the G2G link line of the Discord starting message`, T(0), { tab: "g2g" }),
                     item("h-outline", `Run the kick-off outline script (${w.year}, challenge ${w.n}) and confirm what it found`, T(0)),
                     item("h-kickoff", `${day(T(0))}: Kick-off social media post at 6am, Zoom at ${s.kickoff.etLabel} (the guest attends)`, T(0)),
+                ]),
+                ...inGroup("Every day, Kick-off to Wrap-up", [
+                    item("h-daily-signups", `Late sign-ups: check the G2G registration post (the "Challenge sign-ups" bookmark, then the Badges tab) and the Profiles tab of the Scoreboard (anyone making profiles who has not signed up). For each newcomer: a row and an X on the ${w.year} Participants tab, the participant badge (\`challenge_${w.yy}\`; they only count once badged), then press Import users on the WikiTree+ Team page`, T(0), { dueLabel: `daily, ${dayMon(T(0))} to ${dayMon(T(7))}`, ...team }),
+                    item("h-daily-bounties", `Bounties: after you give bounty points on bounty sheet tab ${w.n}, press Update results on the WikiTree+ Team page so the Scoreboard picks them up`, T(0), { dueLabel: `daily, ${dayMon(T(0))} to ${dayMon(T(7))}`, ...team }),
                 ]),
                 ...afterZoom("kickoff", "Kick-off", T(0)),
                 ...inGroup("Weekend Chat", [item("h-chat", `${day(T(2))}: Weekend Chat social media post at 6am, Zoom at ${s.chat.etLabel}`, T(2))]),
@@ -180,7 +187,7 @@ export function buildChecklist(c, d) {
             title: "Before the reveal",
             items: [
                 item("i-cc7-end", "PDF of the ending CC7 view, and the actual ending CC7 count", c.revealDate),
-                item("i-scoreboard", "Scoreboard and bounty points", c.revealDate),
+                item("i-scoreboard", `Scoreboard and bounty points: give the last bounty points on bounty sheet tab ${w.n}, then press Update results on the WikiTree+ Team page so the Scoreboard is final`, c.revealDate, team),
                 item("i-locations", "Ending location list", c.revealDate),
                 item("i-extract-2", "Run ChatExtract on the `#current-challenge` channel again, before the reveal (same command)", c.revealDate, { tab: "discord" }),
                 ...inGroup("Badges", [
@@ -201,6 +208,8 @@ export function buildChecklist(c, d) {
                 item("j-follow-up", "Resources email to the guest after the reveal (Cc Greg, Celia, and Eowyn)", c.revealDate, { dueLabel: "after the reveal", tab: "emails" }),
                 item("j-highlights-ask", `Draft the Highlights post with Claude. Give it the same set again, brought up to date: ${handout("Kick-off, Weekend Chat, and Wrap-up")}`, fridayAfter(c.revealDate), { dueLabel: `by ${day(fridayAfter(c.revealDate))}` }),
                 item("j-highlights", `${day(fridayAfter(c.revealDate))}: Highlights social media post and G2G Highlights post`, fridayAfter(c.revealDate)),
+                item("j-late-signups", `Last late sign-ups check: the "Challenge sign-ups" bookmark on the G2G registration post and the Profiles tab of the Scoreboard. For each newcomer: a row and an X on the ${w.year} Participants tab, the participant badge (\`challenge_${w.yy}\`), then press Import users on the WikiTree+ Team page`, fridayAfter(c.revealDate), { dueLabel: "after the Highlights post", ...team }),
+                item("j-close-posts", "Close both G2G posts: the registration post and the collaboration post", fridayAfter(c.revealDate), { dueLabel: "after the Highlights post", tab: "g2g" }),
                 item("j-discord", `Rename the Discord channel to \`#ch-${w.n}-${(c.guest.name || "guest-name").toLowerCase().replace(/[^a-z0-9]+/g, "-")}\` and move it to WTC Archive`, c.revealDate, { dueLabel: "after the reveal" }),
                 item("j-categories", "Remove the maintenance categories from profiles", c.revealDate, { dueLabel: "after the reveal" }),
                 item("j-help-reveal", `On \`Help:WikiTree_Challenge\`, change the reveal YouTube link text from the date and time ("${dayMon(c.revealDate)} ${s.reveal.etLabel} Reveal") to "Challenge #${w.n}"`, c.revealDate, { dueLabel: "after the reveal", href: "https://www.wikitree.com/wiki/Help:WikiTree_Challenge", hrefText: "(open the Help page)" }),
@@ -221,13 +230,14 @@ export function keyDates(c, d) {
         line("Week Out post", T(-7)),
         line("Two Days post", T(-2)),
         line("Wednesday before", T(-1)),
+        line("G2G collaboration post (kick-off morning)", T(0)),
         line("Kick-off", T(0), `, ${s.kickoff.etLabel}`),
         line("Weekend chat", T(2), `, ${s.chat.etLabel}`),
         line("Halfway post", T(3)),
         line("Winding Down post", T(5)),
         line("Wrap-up", T(7), `, ${s.wrap.etLabel}`),
         line("Reveal", c.revealDate, `, ${s.reveal.etLabel}`),
-        line("Highlights", fridayAfter(c.revealDate)),
+        line("Highlights, then close both G2G posts", fridayAfter(c.revealDate)),
     ];
 }
 

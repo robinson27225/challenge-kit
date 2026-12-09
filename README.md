@@ -1,10 +1,10 @@
 # Challenge Kit
 
 Ready-to-paste text for the monthly WikiTree Challenge. Type in the guest's WikiTree ID and a few details, and the kit
-writes the hold templates, the Space page, the Calendar section, the G2G post and its eight answers, the guest email, the
+writes the hold templates, the Space page, the Calendar section, the two G2G posts (registration, and collaboration with the eight answers), the guest email, the
 captain request email, a calendar file, and a checklist with dates counted from kick-off.
 
-**Version 1.3.0, released 7 December 2026.**
+**Version 1.8.2, released 8 December 2026.**
 
 The kit only reads from WikiTree. It never writes to WikiTree, and it never posts, sends, or schedules anything. You paste,
 post, send, and import everything yourself.
@@ -20,7 +20,7 @@ post, send, and import everything yourself.
    shows a **Check before pasting** list under each block.
 5. Use each tab's **Copy** button, paste into WikiTree, G2G, or Gmail, and tick the **Checklist** as you go.
 
-Post the G2G post first: its post number goes into the form, and the Space page, hold notes, calendar section, and calendar
+Post the G2G registration post first: its post number goes into the form, and the Space page, hold notes, calendar section, and calendar
 file all use it.
 
 ### The tabs
@@ -31,11 +31,11 @@ file all use it.
 | Hold and notes | The Hold Request template and the Research Notes bullet, to paste on each of the eight profiles |
 | Space page | Markup for the challenge's Space page |
 | Calendar section | The "Week N" section for the year's Calendar page (times in UTC) |
-| G2G post | The title, the post, the WikiTree ID/URL and Tags fields, and the eight answers to add and then hide. G2G is a formatted-text editor, so use **Copy formatted** (the answers have no number: you type the 1. to 8.) |
+| G2G posts | Two posts, each with its title, text, and WikiTree ID/URL and Tags fields: the registration post (the Monday about a month before; people sign up by answering) and the collaboration post (kick-off morning, before the Zoom, with the eight answers to add). Both close after the Highlights post. Nothing is hidden any more. G2G is a formatted-text editor, so use **Copy formatted** (the answers have no number: you type the 1. to 8.) |
 | Emails | The Links & Details email to the guest, the project leaders email (to the Google groups), the Resources email to the guest after the reveal, and (last) the captain request to past captains. Each one has **Copy formatted**; paste it into Gmail |
 | Discord | The `#current-challenge` starting message, the Team Assistance thread message, and the ChatExtract command |
 | Calendar file | A `.ics` file for the three Zooms and the reveal (import it yourself) |
-| Badges | The five challenge badges: badge ID, the comment to copy (with its link written for the Edit Badges page), where the list of people comes from, and a link to Edit Badges. For the participants, bounty hunters, and winners, "Get the list" reads their WikiTree IDs (the ticks in the challenge's column of the Challenge Tracker's Participants tab, the bounty sheet helper, and the WikiTree+ Scoreboard), ready to copy one per line (the form Edit Badges takes), with a paste box when a sheet cannot be read. The Challenge Tracker and bounty sheet helper links are typed into Standing details and kept in the browser only |
+| Badges | The five challenge badges: badge ID, the comment to copy (with its link written for the Edit Badges page), where the list of people comes from, and a link to Edit Badges. For the participants, bounty hunters, and winners, "Get the list" reads their WikiTree IDs (the ticks in the challenge's column of the Challenge Tracker's Participants tab, the bounty sheet helper, and the WikiTree+ Scoreboard), ready to copy one per line (the form Edit Badges takes), with a paste box when a sheet cannot be read. The Challenge Tracker helper and bounty sheet helper links are typed into Standing details and kept in the browser only |
 | Checklist | Your working checklist, dated from kick-off and split into sub-sections, with a copy for Google Sheets |
 
 ### The unlock code
@@ -55,9 +55,42 @@ after-reveal Cc addresses (from the bounty sheet helper). Anything you already t
 has something different. Captains' social handles are not in the Tracker: type them under "Team captain's social handles".
 
 It needs two links in Standing details, both saved in this browser only (never in the uploaded files):
-- **Challenge Tracker link**: the Google Sheet's address. Anyone with that link can see participants' email addresses, so it is
-  never written into the kit's files.
+- **Challenge Tracker helper link**: see below.
 - **Bounty sheet helper link**: see below.
+
+The old **Challenge Tracker link** box (the sheet's own address) is used only while the helper link is empty, and only works
+while the Tracker is shared as "anyone with the link". Clear it once the helper works.
+
+### The Challenge Tracker helper (set up once)
+
+The Challenge Tracker holds participants' email addresses, so it is shared with the team only. A small Apps Script on it hands
+the kit only three things: the WikiTree IDs ticked for one challenge on the year's Participants tab (no names or emails), the
+guest's row of the year's Calendar tab (email, social handles, and captain), and a team captain's name and email. It gives a
+captain's email only for someone on the WTC Captains tab or named in the Captain column of the year's Calendar tab, so a
+first-time captain has to be in the Calendar tab's Captain column first. The script is kept outside this repository, in
+`~/code/docs/challenge-kit/tracker-helper.gs` (its tests are beside it); its first lines give the steps: open the Tracker,
+Extensions, Apps Script, paste the script, Save, Deploy as a Web app (Execute as: Me, Who has access: Anyone), allow it, and
+paste the web app link (it ends in `/exec`) into **Challenge Tracker helper link**. One link serves every year, because the kit
+asks for the year each time. Version 2 of the script (with the kit's 1.5.0) also hands out every WikiTree ID on the
+Participants tab (IDs only), for checking sign-ups. To update: paste the new script, Save, then Deploy, Manage deployments,
+edit, Version: New version, Deploy. The link stays the same.
+
+### Sign-ups from the G2G post
+
+People sign up by answering the G2G registration post, all through the week. Open the post and click the
+**Challenge sign-ups** bookmark (kept outside this repository, in `~/code/docs/challenge-kit/challenge-signups-bookmarklet.txt`,
+with the steps to install it). It lists the WikiTree ID of everyone who answered, leaving out the post's author, with a Copy
+button. Paste the list into **Sign-ups from the G2G post** at the top of the Badges tab and press **Check against the
+Challenge Tracker**. The kit sorts them into new (add a row), on the tab but not yet ticked (add an X in the challenge's
+column), and already ticked. It only reads the Tracker: you add the rows, the emails, and the X's.
+
+### Profiles tab check
+
+During the week, **Check the Profiles tab** (Badges tab) reads the Profiles tab of the challenge's WikiTree+ Scoreboard and
+lists everyone making new profiles. It shows who WikiTree+ does not count as a participant yet (badge them, then press
+Import users on the WikiTree+ Team page) and who is not ticked on the Tracker. It only reads. It works on apps.wikitree.com,
+where WikiTree+ lets the kit read the report. If a browser still cannot read it, open the Profiles tab, select everything,
+copy, and paste it into the box above the button.
 
 ### The bounty sheet helper (set up once a year)
 
@@ -147,11 +180,14 @@ then open `http://localhost:8000/`. Everything except the WikiTree lookup works 
 ## Privacy
 
 - Network calls are all read-only and happen only when you press a button: the WikiTree lookup (and the Apps login if you press
-  Apps), "Fill from the Challenge Tracker", and "Get the list" on the Badges tab (the Challenge Tracker, the bounty sheet
-  helper, and the WikiTree+ Scoreboard).
-- No email address and no private sheet link is in the uploaded files (a test checks this). The guest's and captain's emails,
-  the Cc addresses, and the two sheet links stay in your browser and in your saved file. The Cc addresses live in the bounty
-  sheet helper in your Google account.
+  Apps), "Fill from the Challenge Tracker", and "Get the list" on the Badges tab (the Challenge Tracker helper, the bounty
+  sheet helper, and the WikiTree+ Scoreboard).
+- No email address and no private sheet or script link is in the uploaded files (a test checks this). The guest's and
+  captain's emails, the Cc addresses, and the sheet and helper links stay in your browser and in your saved file. The Cc
+  addresses live in the bounty sheet helper in your Google account.
+- The two helpers hand out only what the kit needs, so both sheets can stay private. Anyone who had a helper's link could ask
+  it for the same small things (ticked IDs, a guest's or captain's email, the Brick Wall IDs, the Cc addresses), so keep the
+  links to yourself, as you would the sheets.
 - Nothing you type is sent anywhere. There is no analytics.
 - Only the guest's eight great-grandparents are looked up, and only living-status, names, and dates already public on WikiTree are used.
 

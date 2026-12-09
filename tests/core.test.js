@@ -165,7 +165,8 @@ test("checklist: key dates match Azure's list for the first challenge of 2027", 
     assert.equal(dates["Winding Down post"], "Tue 26 Jan");
     assert.equal(dates["Wrap-up"], "Thu 28 Jan, Noon ET");
     assert.equal(dates["Reveal"], "Thu 4 Feb, 1pm ET");
-    assert.equal(dates["Highlights"], "Fri 5 Feb");
+    assert.equal(dates["Highlights, then close both G2G posts"], "Fri 5 Feb");
+    assert.equal(dates["G2G collaboration post (kick-off morning)"], "Thu 21 Jan");
     assert.equal(d.scoreUrl, "https://plus.wikitree.com/Challenges/WikiTreeChallenge/20270121/User.htm");
     assert.equal(d.captainBadgeUrl, "https://www.wikitree.com/index.php?title=Special:Badges&b=challenge_captain_27");
 });
@@ -201,7 +202,7 @@ test("checklist: the new items are there (chat extract twice, and the MVP step w
     const items = Object.fromEntries(buildChecklist(c, derive(c)).flatMap((s) => s.items).map((i) => [i.id, i]));
     assert.match(items["h-extract-1"].text, /ChatExtract.*before the wrap-up/);
     assert.match(items["i-extract-2"].text, /ChatExtract.*again, before the reveal/);
-    assert.match(items["h-mvp-ask"].text, /^Pick the MVP with Claude\. Give it the Space page markup.*Scoreboard.*Distances tab.*chat extract.*G2G post answers and comments, and the Kick-off and Weekend Chat Zoom transcripts$/);
+    assert.match(items["h-mvp-ask"].text, /^Pick the MVP with Claude\. Give it the Space page markup.*Scoreboard.*Distances tab.*chat extract.*G2G collaboration post answers and comments, and the Kick-off and Weekend Chat Zoom transcripts$/);
     assert.match(items["j-highlights-ask"].text, /^Draft the Highlights post with Claude\. Give it the same set again.*Kick-off, Weekend Chat, and Wrap-up Zoom transcripts$/);
     assert.equal(items["j-highlights-ask"].due, "2027-02-05", "the Friday after the reveal");
     assert.equal(items["i-mvp-ask"], undefined, "the MVP step moved from I to H");
@@ -286,7 +287,8 @@ test("checklist: each Zoom has its four follow-up steps, and the MVP step is in 
         assert.deepEqual(steps.map((i) => i.id), [`h-${key}-transcript`, `h-${key}-edit`, `h-${key}-upload`, `h-${key}-links`]);
         assert.ok(steps.every((i) => i.section === "H" && i.group === label));
         assert.match(steps[0].text, new RegExp(`^${label} transcript into the Zoom archive for challenge week 1$`));
-        assert.match(steps[3].text, /G2G post, the Space page, and the Discord starting message/);
+        assert.match(steps[3].text, new RegExp(`^Put the ${label} replay's video ID in the form and paste the updated Event Schedule and Links section on the Space page`));
+        assert.equal(steps[3].tab, "space");
     }
     // The MVP is picked and badged before the Wrap-up, where it is announced; the Highlights draft comes after the reveal.
     const order = items.map((i) => i.id);
@@ -301,8 +303,9 @@ test("checklist: badges name the badge ID and where the list comes from, and lin
     const c = mark();
     const byId = Object.fromEntries(allItems(c).map((i) => [i.id, i]));
     assert.match(byId["c-captain-badge"].text, /^Badge team captain \(`challenge_captain_27`\)/);
-    assert.match(byId["g-badges"].text, /^Badge participants \(`challenge_27`\): the IDs in column A of the Challenge Tracker where the challenge column matches challenge 1$/);
-    assert.match(byId["g-email-list"].text, /column F of the 2027 Participants tab of the Challenge Tracker, rows where the challenge column matches challenge 1/);
+    assert.match(byId["g-badges"].text, /^Badge participants \(`challenge_27`\): the IDs in column A of the 2027 Participants tab of the Challenge Tracker, rows with an X in the column headed 1 \(columns G to R are headed 12 down to 1; "Get the list" on the Badges tab does this\)$/);
+    assert.match(byId["g-email-list"].text, /column F of the 2027 Participants tab of the Challenge Tracker, rows with an X in the column headed 1 \(BCC/);
+    assert.doesNotMatch(byId["g-badges"].text + byId["g-email-list"].text, /challenge column matches/);
     assert.match(byId["h-mvp-badge"].text, /`challenge_mvp_27`/);
     assert.match(byId["i-winners-badge"].text, /`challenge_winner_27`\): the top five scorers on the Scoreboard/);
     assert.match(byId["i-bounty-badge"].text, /`challenge_bounty_27`\): the researcher IDs in the Brick Wall Bounties section of bounty sheet tab 1/);

@@ -87,12 +87,51 @@ test("fill: missing links and a guest not on the Calendar tab are explained, not
     const empty = challenge({ standing: { trackerUrl: "", bountyScriptUrl: "" } });
     const none = await trackerFills(empty, () => assert.fail("nothing should be fetched"));
     assert.deepEqual(none.fills, []);
-    assert.match(none.notes.join(" "), /Challenge Tracker link/);
+    assert.match(none.notes.join(" "), /Challenge Tracker helper link/);
     assert.match(none.notes.join(" "), /helper link/);
     const c = challenge();
     c.guest.id = "Other-1";
     const res = await trackerFills(c, google([]));
     assert.match(res.notes.join(" "), /Other-1 is not in the Profile ID column of the 2027 Calendar tab/);
+});
+
+const TRACKER_SCRIPT = "https://script.google.com/macros/s/AKfycbTracker/exec";
+
+test("fill through the Tracker helper: one request, the Tracker link is not used", async () => {
+    const asked = [];
+    const c = challenge({ standing: { trackerScriptUrl: TRACKER_SCRIPT } });
+    const fetchFn = (url) => {
+        asked.push(url);
+        if (url.startsWith(SCRIPT)) return reply(JSON.stringify({ revealCc: "a@example.org" }));
+        if (url.startsWith(TRACKER_SCRIPT))
+            return reply(JSON.stringify({ year: "2027", guest: { Email: "pat@example.org", Captain: "Captain-9", Facebook: "@patfb", Twitter: "@patx" }, captain: { id: "Captain-9", name: "Cass Captain", email: "cass@example.org" } }));
+        return assert.fail(`the Tracker itself should not be read: ${url}`);
+    };
+    const { fills, notes } = await trackerFills(c, fetchFn);
+    assert.deepEqual(Object.fromEntries(fills), {
+        "guest.email": "pat@example.org",
+        "guest.handles.facebook": "@patfb",
+        "guest.handles.x": "@patx",
+        "captain.id": "Captain-9",
+        "captain.email": "cass@example.org",
+        "captain.name": "Cass Captain",
+        "standing.revealCc": "a@example.org",
+    });
+    assert.deepEqual(notes, []);
+    assert.equal(asked[0], `${TRACKER_SCRIPT}?year=2027&guest=Guest-66`);
+});
+
+test("fill through the Tracker helper: a typed captain is asked for by ID, and the helper's notes are shown", async () => {
+    const c = challenge({ standing: { trackerScriptUrl: TRACKER_SCRIPT, bountyScriptUrl: "" } });
+    c.captain.id = "Bob-2";
+    c.standing.revealCc = "kept@example.org";
+    let asked = "";
+    const res = await trackerFills(c, (url) => ((asked = url), reply(JSON.stringify({ year: "2027", guestNote: "Guest-66 is not in the Profile ID column of the 2027 Calendar tab.", captainNote: "Bob-2 is not on the WTC Captains tab." }))));
+    assert.equal(asked, `${TRACKER_SCRIPT}?year=2027&guest=Guest-66&captain=Bob-2`);
+    assert.deepEqual(res.fills, []);
+    assert.deepEqual(res.notes, ["Guest-66 is not in the Profile ID column of the 2027 Calendar tab.", "Bob-2 is not on the WTC Captains tab."]);
+    const broken = await trackerFills(c, () => reply("<html>sign in</html>"));
+    assert.match(broken.notes.join(" "), /Tracker helper could not be read/);
 });
 
 test("the guest emails use the guest's address on the To line", () => {
@@ -106,6 +145,7 @@ test("the guest emails use the guest's address on the To line", () => {
 test("no addresses or private sheet links are written into the uploaded files", () => {
     assert.equal(STANDING.revealCc, "");
     assert.equal(STANDING.trackerUrl, "");
+    assert.equal(STANDING.trackerScriptUrl, "");
     assert.equal(STANDING.bountyScriptUrl, "");
     assert.equal(STANDING.bountySheetUrl, "");
     const root = path.resolve(import.meta.dirname, "..");

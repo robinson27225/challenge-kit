@@ -8,12 +8,12 @@ import { loadGreatGrandparents } from "./ancestors.js";
 import { holdAndNote, researchNoteBullet } from "./blocks/hold.js";
 import { spacePage } from "./blocks/space.js";
 import { calendarSection } from "./blocks/calendar.js";
-import { g2gTitle, g2gBody, g2gAnswers, g2gFields } from "./blocks/g2g.js";
+import { g2gTitle, g2gBody, g2gAnswers, g2gFields, collabTitle, collabBody } from "./blocks/g2g.js";
 import { guestEmail, captainRequestEmail } from "./blocks/emails.js";
 import { postRevealEmail } from "./blocks/reveal-email.js";
 import { leadersEmail } from "./blocks/leaders-email.js";
 import { badgeList, EDIT_BADGES_URL } from "./blocks/badges.js";
-import { readList, cleanIds } from "./blocks/badge-lists.js";
+import { readList, cleanIds, checkSignups, checkProfiles } from "./blocks/badge-lists.js";
 import { trackerFills } from "./tracker.js";
 import { gateEnabled, isUnlocked, checkCode, remember, forget } from "./gate.js";
 import { discordStart, discordTeamThread, discordExtractCommand } from "./blocks/discord.js";
@@ -151,10 +151,13 @@ const GROUPS = [
             { path: "captain.name", label: "Team captain's name", type: "text" },
             { path: "captain.id", label: "Team captain's WikiTree ID", type: "text" },
             { path: "captain.email", label: "Team captain's email", type: "text", help: "Filled from the WTC Captains tab of the Challenge Tracker (or the Participants tab for a first-time captain)." },
-            { path: "g2gId", label: "G2G post number", type: "text", placeholder: "2103482", help: "From the G2G address, once the post is published." },
+            { path: "g2gId", label: "G2G registration post number", type: "text", placeholder: "2103482", help: "From the G2G address, once the registration post is published." },
+            { path: "collabG2gId", label: "G2G collaboration post number (kick-off morning)", type: "text", help: "From the G2G address, once the collaboration post is published. The Space page, Discord message, and after-reveal email then link to it." },
             { path: "discordChannelId", label: "Discord channel ID", type: "text" },
             { path: "revealYoutubeId", label: "Reveal YouTube video ID", type: "text", placeholder: "D2I1nFGgnxE", help: "The part after v= in the address." },
-            { path: "kickoffReplayId", label: "Kick-off replay video ID (after the kick-off)", type: "text" },
+            { path: "kickoffReplayId", label: "Kick-off replay video ID (after the kick-off)", type: "text", help: "Replays are linked on the Space page only: each ID turns that Zoom line into its replay. The G2G post and Discord point to the Space page." },
+            { path: "chatReplayId", label: "Weekend Chat replay video ID (after the chat)", type: "text" },
+            { path: "wrapReplayId", label: "Wrap-up replay video ID (after the wrap-up)", type: "text" },
             { path: "greenRoomUrl", label: "Guest's green room link (StreamYard)", type: "text" },
             { path: "revealImagesUrl", label: "Reveal images link (Google Drive, shared with the guest after the reveal)", type: "text" },
         ],
@@ -192,7 +195,8 @@ const GROUPS = [
             { path: "standing.discordServerId", label: "Discord server ID", type: "text" },
             { path: "playlistId", label: "YouTube playlist ID (only to override)", type: "text", help: "Leave empty to use the playlist built in for the year (2026 and 2027)." },
             { path: "standing.bountySheetUrl", label: "Bounty sheet link (Google Sheet for the year)", type: "text", help: "Saved in this browser only. The sheet has one tab per challenge number." },
-            { path: "standing.trackerUrl", label: "Challenge Tracker link (Google Sheet)", type: "text", help: "For the Participants badge list and the guest's and captain's details. Saved in this browser only, never in the uploaded files (the sheet holds email addresses)." },
+            { path: "standing.trackerScriptUrl", label: "Challenge Tracker helper link (Apps Script web app, ending in /exec)", type: "text", help: "For the Participants badge list and the guest's and captain's details, while the Tracker stays shared with the team only. Saved in this browser only. Set up once (see the README)." },
+            { path: "standing.trackerUrl", label: "Challenge Tracker link (old way, only while the Tracker is shared by link)", type: "text", help: "Used only when the helper link above is empty. Clear it once the helper works. Saved in this browser only, never in the uploaded files (the sheet holds email addresses)." },
             { path: "standing.bountyScriptUrl", label: "Bounty sheet helper link (Apps Script web app, ending in /exec)", type: "text", help: "Hands the kit the Brick Wall IDs and the after-reveal Cc addresses while the bounty sheet stays private. Saved in this browser only. Set up once a year (see the README)." },
             { path: "standing.revealCc", label: "Cc addresses for the after-reveal email", type: "text", help: "Greg, Celia, and Eowyn, separated by commas. Saved in this browser only, never in the uploaded files." },
         ],
@@ -443,12 +447,21 @@ function renderG2g(c, d) {
     const answers = g2gAnswers(slots).map((a) =>
         a.text ? richCard(`Answer ${a.n}: ${a.slot.label}`, { text: a.text, notes: [] }) : h("div", { class: "block" }, h("h3", { text: `Answer ${a.n}: ${a.slot.label}` }), h("p", { class: "mb-0 slot-bad", text: a.notes[0] }))
     );
+    const fields = g2gFields(c, d);
     return [
+        h("h3", { class: "h5", text: "1. Registration post (the Monday about a month before kick-off)" }),
+        h("p", { class: "form-text", text: "People sign up by answering it, all through the challenge week. Close it after the Highlights post." }),
         blockCard("Title", g2gTitle(c, d)),
         richCard("Post text", g2gBody(c, d)),
-        blockCard("Field: WikiTree ID/URL (if this relates to a person or free-space profile)", g2gFields(c, d).profile),
-        blockCard("Field: Surnames/Tags", g2gFields(c, d).tags),
-        h("h3", { class: "h5 mt-4", text: "Answers to add, then hide" }),
+        blockCard("Field: WikiTree ID/URL (if this relates to a person or free-space profile)", fields.profile),
+        blockCard("Field: Surnames/Tags", fields.tags),
+        h("h3", { class: "h5 mt-4", text: "2. Collaboration post (kick-off morning, before the Zoom)" }),
+        h("p", { class: "form-text", text: "Holds the eight great-grandparents as answers; the week's research happens here. Close it after the Highlights post." }),
+        blockCard("Title", collabTitle(c, d)),
+        richCard("Post text", collabBody(c, d)),
+        blockCard("Field: WikiTree ID/URL (if this relates to a person or free-space profile)", fields.profile),
+        blockCard("Field: Surnames/Tags", fields.tags),
+        h("h3", { class: "h5 mt-4", text: "Answers to add to the collaboration post" }),
         h("p", { class: "form-text", text: "Each answer is the name as a link. Type the number (1. to 8.) in front of it yourself." }),
         slots.length ? answers : needSlots(),
     ];
@@ -559,6 +572,125 @@ function listPanel(b, c, d) {
     return h("div", { class: "id-list mt-3 pt-3 border-top" }, h("h4", { class: "check-group mt-0", text: `${b.title}: the WikiTree IDs` }), get, details, out);
 }
 
+const signupState = new Map();
+const profilesState = new Map();
+
+/** A titled list of WikiTree IDs with a Copy button (used by the sign-ups and Profiles tab checks). */
+function idGroup(title, ids, help) {
+    if (!ids.length) return h("p", { class: "form-text mb-1", text: `${title}: none.` });
+    const lines = ids.join("\n");
+    const btn = h("button", { type: "button", class: "btn btn-secondary btn-sm", onclick: () => copyText(lines, btn) }, "Copy IDs, one per line");
+    const area = h("textarea", { class: "form-control form-control-sm mt-1", readonly: true, rows: Math.min(ids.length + 1, 10), "aria-label": title });
+    area.value = lines;
+    return h("div", { class: "mt-2" }, h("div", { class: "d-flex flex-wrap align-items-center gap-2" }, h("b", { text: `${title}: ${ids.length}` }), btn), h("div", { class: "form-text", text: help }), area);
+}
+
+/** "Check the Profiles tab": who is making profiles on WikiTree+ without being counted or ticked. Reads only; Azure makes the changes. */
+function profilesPanel(c, d) {
+    const key = `${c.year}|${c.number}`;
+    const saved = profilesState.get(key) || { pasted: "", result: null };
+    profilesState.set(key, saved);
+    const paste = h("textarea", { class: "form-control form-control-sm mt-2", rows: 3, placeholder: "Only if the button cannot read WikiTree+: paste the Profiles tab here (select all on that page, copy)", "aria-label": "The Profiles tab, pasted" });
+    paste.value = saved.pasted;
+    paste.addEventListener("input", () => {
+        saved.pasted = paste.value;
+        saved.result = null;
+        draw();
+    });
+    const out = h("div");
+    const draw = () => {
+        out.textContent = "";
+        const r = saved.result;
+        if (!r) return;
+        if (!r.ok) return out.append(h("div", { class: "alert alert-warning py-2 mt-2 mb-0", role: "alert", text: r.message }));
+        const tab = `the ${c.year} Participants tab`;
+        const counts = r.creators.map((x) => `${x.id} (${x.profiles}${x.participant ? "" : ", not counted"})`).join(", ");
+        out.append(
+            h("p", { class: "form-text mt-2 mb-1", text: `${r.creators.length} people have made new profiles (how many each): ${counts}.` }),
+            idGroup("Not counted by WikiTree+", r.notCounted, "WikiTree+ says \"no\" under Participant. Give them the participant badge, then press Import users on the WikiTree+ Team page."),
+            ...(r.col
+                ? [
+                      idGroup("Not on the Tracker: add a row", r.newPeople, `Not on ${tab} yet. Add a row for each (name, role, and email by hand) with an X in column ${r.col}.`),
+                      idGroup(`On the Tracker: add an X in column ${r.col}`, r.needsTick, `Already on ${tab}, not yet ticked for challenge ${d.number}.`),
+                  ]
+                : [h("div", { class: "alert alert-secondary py-2 mt-2 mb-0", text: `The Tracker was not checked: ${r.trackerNote}` })]),
+        );
+    };
+    const check = h("button", { type: "button", class: "btn btn-primary btn-sm mt-1" }, "Check the Profiles tab");
+    check.addEventListener("click", async () => {
+        check.disabled = true;
+        check.textContent = "Checking...";
+        saved.result = await checkProfiles(c, d, (url, opts) => window.fetch(url, opts), paste.value);
+        check.disabled = false;
+        check.textContent = "Check the Profiles tab";
+        draw();
+    });
+    draw();
+    return h(
+        "section",
+        { class: "card mb-3" },
+        h(
+            "div",
+            { class: "card-body" },
+            h("h3", { class: "h5", text: "Profiles tab of the Scoreboard" }),
+            h("p", { class: "form-text" }, "Lists everyone making new profiles for challenge ", String(d.number), " who WikiTree+ does not count yet, or who is not ticked on the Tracker. ", h("a", { href: d.profilesUrl, target: "_blank", rel: "noopener" }, "Open the Profiles tab"), ". The kit only reads; you add the rows, X's, and badges, then press Import users on the ", h("a", { href: "https://plus.wikitree.com/team.htm", target: "_blank", rel: "noopener" }, "WikiTree+ Team page"), "."),
+            paste,
+            check,
+            out,
+        ),
+    );
+}
+
+/** "Sign-ups from the G2G post": paste the bookmarklet's list, check it against the Tracker through the helper. */
+function signupsPanel(c, d) {
+    const key = `${c.year}|${c.number}`;
+    const saved = signupState.get(key) || { pasted: "", result: null };
+    signupState.set(key, saved);
+    const paste = h("textarea", { class: "form-control form-control-sm", rows: 4, "aria-label": "WikiTree IDs of the people who signed up" });
+    paste.value = saved.pasted;
+    paste.addEventListener("input", () => {
+        saved.pasted = paste.value;
+        saved.result = null;
+        draw();
+    });
+    const out = h("div");
+    const draw = () => {
+        out.textContent = "";
+        const r = saved.result;
+        if (!r) return;
+        if (!r.ok) return out.append(h("div", { class: "alert alert-warning py-2 mt-2 mb-0", role: "alert", text: r.message }));
+        const tab = `the ${c.year} Participants tab`;
+        out.append(
+            idGroup("New: add a row", r.newPeople, `Not on ${tab} yet. Add a row for each (name, role, and email by hand) with an X in column ${r.col}.`),
+            idGroup(`On the tab: add an X in column ${r.col}`, r.needsTick, `Already on ${tab}, not yet ticked for challenge ${d.number}.`),
+            idGroup("Already ticked", r.ticked, "Nothing to do."),
+        );
+    };
+    const check = h("button", { type: "button", class: "btn btn-primary btn-sm mt-2" }, "Check against the Challenge Tracker");
+    check.addEventListener("click", async () => {
+        check.disabled = true;
+        check.textContent = "Checking...";
+        saved.result = await checkSignups([paste.value], c, (url, opts) => window.fetch(url, opts));
+        check.disabled = false;
+        check.textContent = "Check against the Challenge Tracker";
+        draw();
+    });
+    draw();
+    return h(
+        "section",
+        { class: "card mb-3" },
+        h(
+            "div",
+            { class: "card-body" },
+            h("h3", { class: "h5", text: "Sign-ups from the G2G post" }),
+            h("p", { class: "form-text", text: `On the G2G registration post, click the "Challenge sign-ups" bookmark and copy its list (do it again after the week for late sign-ups). Paste it here to see who is new and who needs an X for challenge ${d.number}. The kit only reads the Tracker; you make the changes.` }),
+            paste,
+            check,
+            out,
+        ),
+    );
+}
+
 function renderBadges(c, d) {
     const cards = badgeList(c, d).map((b) => {
         const open = h("a", { class: "btn btn-secondary btn-sm", href: EDIT_BADGES_URL, target: "_blank", rel: "noopener", text: "Edit Badges page" });
@@ -571,6 +703,8 @@ function renderBadges(c, d) {
     return [
         h("p", { text: "Award each badge on the Edit Badges page (sysops only): it takes any number of people at once, and the comment keeps its link. The Copy button copies the comment, with the link written as HTML for that page. For the participants, bounty hunters, and winners, \"Get the list\" reads their WikiTree IDs, ready to copy." }),
         h("p", { class: "form-text", text: "The Award Badge page takes at most 15 people and drops the link from the comment, so use Edit Badges." }),
+        signupsPanel(c, d),
+        profilesPanel(c, d),
         cards,
     ];
 }
@@ -580,7 +714,7 @@ const TABS = [
     ["hold", "Hold and notes", (c, d) => renderHold(c, d), true],
     ["space", "Space page", (c, d) => blockCard("Space page markup", spacePage(c, d, ancestors && ancestors.ok ? ancestors.slots : [])), true],
     ["calendar", "Calendar section", (c, d) => blockCard("Calendar page section", calendarSection(c, d)), true],
-    ["g2g", "G2G post", (c, d) => renderG2g(c, d), true],
+    ["g2g", "G2G posts", (c, d) => renderG2g(c, d), true],
     ["emails", "Emails", (c, d) => [richCard("Guest: links and details", guestEmail(c, d)), richCard("Project leaders and groups: help spread the word", leadersEmail(c, d)), richCard("Guest after the reveal: resources", postRevealEmail(c, d)), richCard("Past captains: captain request (not every challenge)", captainRequestEmail(c, d))], true],
     ["discord", "Discord", (c, d) => [blockCard("#current-challenge starting message", discordStart(c, d)), blockCard("WikiTree Team Assistance Needed thread message", discordTeamThread()), blockCard("Chat extract (ChatExtract) terminal command", discordExtractCommand(c, d))], true],
     ["badges", "Badges", (c, d) => renderBadges(c, d), true],

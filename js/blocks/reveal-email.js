@@ -8,7 +8,8 @@ const CC_NAMES = ["Greg Clarke", "Celia Marsh", "Eowyn Langholf"];
 export function postRevealEmail(c, d) {
     const k = checker();
     const first = k.need(d.first, "Guest name");
-    const g2g = k.need(d.g2gUrl, "G2G post ID");
+    // The week's work and finds are on the collaboration post (the registration post only holds sign-ups).
+    const g2g = k.need(d.collabUrl, "G2G collaboration post number");
     const discord = k.need(d.discordChannelUrl, "Discord channel ID");
     const drive = k.need(c.revealImagesUrl, "Reveal images link");
     const gid = c.guest.id;
