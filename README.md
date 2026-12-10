@@ -4,7 +4,7 @@ Ready-to-paste text for the monthly WikiTree Challenge. Type in the guest's Wiki
 writes the hold templates, the Space page, the Calendar section, the two G2G posts (registration, and collaboration with the eight answers), the guest email, the
 captain request email, a calendar file, and a checklist with dates counted from kick-off.
 
-**Version 1.8.2, released 8 December 2026.**
+**Version 1.9.1, released 9 December 2026.**
 
 The kit only reads from WikiTree. It never writes to WikiTree, and it never posts, sends, or schedules anything. You paste,
 post, send, and import everything yourself.
@@ -83,6 +83,15 @@ with the steps to install it). It lists the WikiTree ID of everyone who answered
 button. Paste the list into **Sign-ups from the G2G post** at the top of the Badges tab and press **Check against the
 Challenge Tracker**. The kit sorts them into new (add a row), on the tab but not yet ticked (add an X in the challenge's
 column), and already ticked. It only reads the Tracker: you add the rows, the emails, and the X's.
+
+### Challenge pack
+
+The **Challenge pack** tab names one folder per challenge, `~/Claude Tasks/challenge-packs/<year>-<number>-<guest>`, for what
+Claude needs to pick the MVP (before the Wrap-up) and write the Highlights post. **Save the Scoreboard pages** reads the
+Scoreboard, Distances, Profiles, and Connections tabs on WikiTree+ and saves them as one text file in Downloads. The G2G
+collaboration post and the Space page (with its change list) are saved by the "Challenge capture" bookmark, kept outside this
+repository with its install steps. The chat extract, Zoom transcripts, and the kit's own saved file are added by hand. Files
+land in Downloads first; move them to the folder.
 
 ### Profiles tab check
 

@@ -2,6 +2,7 @@
 // chat extract command. The message follows Azure's real Challenge 12 message. Discord reads Markdown, and
 // <t:UNIX:R> or <t:UNIX:F> shows each person the time in their own time zone.
 import { checker } from "../derive.js";
+import { packFolder } from "./pack.js";
 
 const stamp = (session) => Math.floor(session.ms / 1000);
 
@@ -57,14 +58,19 @@ check first to see if the profile manager is another challenge participant or if
     };
 }
 
-/** The terminal command for ChatExtract (the read-only Discord bot), as Azure ran it for Challenge 11. */
+/** Where ChatExtract writes: the challenge pack folder's chat-extract folder, in the form a Terminal command can use. */
+export function chatExtractFolder(c, d) {
+    return `${packFolder(c, d).replace(/^~/, "$HOME")}/chat-extract`;
+}
+
+/** The terminal command for ChatExtract (the read-only Discord bot). From 1.9.1 it writes into the challenge pack folder. */
 export function discordExtractCommand(c, d) {
     const k = checker();
     const channel = k.need(c.discordChannelId, "Discord channel ID");
     k.note("Run it in a Terminal window, once before the Wrap-up and again before the Reveal. Re-running only fetches new messages, and --resync-days 7 picks up edits from the last week. Keep --threads on every run, or the thread messages drop out.");
-    k.note(`The folder name (${d.discordChannelName}) is built from the challenge number and the guest's name, like last month's. Rename the channel after the reveal to match.`);
+    k.note("The files go into the chat-extract folder inside this challenge's pack folder (see the Challenge pack tab). The folder is made if it is not there. The pack folder name is built from the year, the challenge number, and the guest's name.");
     return {
-        text: `cd ~/code/discord-extract && .venv/bin/dce export ${channel} --store discord-archive --out "$HOME/downloads/Discord Archive/WTC/${d.discordChannelName}" --format all --threads --attachments --resync-days 7`,
+        text: `cd ~/code/discord-extract && .venv/bin/dce export ${channel} --store discord-archive --out "${chatExtractFolder(c, d)}" --format all --threads --attachments --resync-days 7`,
         notes: k.notes,
     };
 }

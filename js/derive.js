@@ -96,6 +96,7 @@ export function derive(c) {
         discordChannelUrl: c.discordChannelId ? `https://discord.com/channels/${c.standing.discordServerId}/${c.discordChannelId}` : "",
         fanchartUrl: `https://www.wikitree.com/apps/${gid}#name=${gid}&view=fanchart`,
         distancesUrl: `https://plus.wikitree.com/Challenges/WikiTreeChallenge/${yyyymmdd(c.start)}/Distances.htm`,
+        connectionsUrl: `https://plus.wikitree.com/Challenges/WikiTreeChallenge/${yyyymmdd(c.start)}/Connections.htm`,
         profilesUrl: `https://plus.wikitree.com/Challenges/WikiTreeChallenge/${yyyymmdd(c.start)}/Profiles.htm`,
         plusProfileList: `ProfileList="WikiTreeChallenge\\${yyyymmdd(c.start)}"`,
         plusProfileListUrl: plusSearch(`ProfileList="WikiTreeChallenge\\${yyyymmdd(c.start)}"`),

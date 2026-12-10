@@ -4,6 +4,23 @@ Versions before 1.0.0 were the app being tried (0.3.0 was the first one uploaded
 and `RELEASED` in `js/config.js`, `version` in `package.json`, and add an entry here (a test checks that they agree).
 Documentation-only changes (README) do not get a new version.
 
+## 1.9.1 (Released 9 December 2026)
+- **ChatExtract command now writes into the challenge pack folder.** The command on the Discord tab saves to
+  `~/Claude Tasks/challenge-packs/<year>-<number>-<guest>/chat-extract` (it was `Discord Archive/WTC/ch-<number>-<guest>`).
+  The Challenge pack tab and checklist already name that folder.
+
+## 1.9.0 (Released 9 December 2026)
+- **New tab: Challenge pack.** One folder per challenge on your Mac (`~/Claude Tasks/challenge-packs/<year>-<number>-<guest>`)
+  holds everything Claude needs to pick the MVP and write the Highlights post. The tab names the folder, lists what goes in it
+  and where each piece comes from, and has a **Save the Scoreboard pages** button: it reads the Scoreboard, Distances,
+  Profiles, and Connections tabs on WikiTree+ and saves them as one text file ("WTC 2027-1 scoreboard 20270128-0905.txt").
+- **Checklist:** a folder step on the Wednesday before (with the kit's saved file in it), "Fill the challenge pack for the MVP"
+  before the Wrap-up, and "Fill the challenge pack again" after the reveal. The "give Claude" lists for the MVP and the
+  Highlights post now point to the pack folder.
+- **"Challenge capture" bookmark** (kept outside the kit, with its install steps): on the G2G collaboration post it saves every
+  answer and comment (names, WikiTree IDs, dates, links) from all pages; on the Space page it saves the list of every change
+  (who, when, the edit note, and the G2G answers) and the page's wiki text. Files are named "WTC <year>-<number> <what> <date-time>.txt".
+
 ## 1.8.2 (Released 8 December 2026)
 - "Check the Profiles tab" has a paste box for when the browser cannot read WikiTree+ ("Failed to fetch"): open the
   Profiles tab, select everything, copy, paste, and check. The button then uses what was pasted and reads nothing from

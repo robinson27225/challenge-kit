@@ -1,7 +1,7 @@
 // Version and standing details. To release: change VERSION and RELEASED here, "version" in package.json,
 // and add an entry to CHANGELOG.md (a test checks that the first two agree).
-export const VERSION = "1.8.2";
-export const RELEASED = "Released 8 December 2026";
+export const VERSION = "1.9.1";
+export const RELEASED = "Released 9 December 2026";
 
 export const APP_ID = "ChallengeKit";
 export const ET = "America/New_York";

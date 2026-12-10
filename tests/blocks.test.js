@@ -459,13 +459,13 @@ test("Discord Team Assistance thread message is Azure's wording", { skip: needsE
     assert.equal(trim(discordTeamThread().text), trim(example("discord-team-thread.txt")));
 });
 
-test("ChatExtract command is Azure's Challenge 11 command with the channel and folder filled in", () => {
+test("ChatExtract command writes into the challenge pack folder (chat-extract), with the channel filled in", () => {
     const c = emptyChallenge();
     Object.assign(c, { year: "2026", number: "11", start: "2026-11-12", revealDate: "2026-11-26", discordChannelId: "1562136131133382799" });
     Object.assign(c.guest, { id: "Greenspan-100", name: "Gideon Greenspan" });
     assert.equal(
         discordExtractCommand(c, derive(c)).text,
-        'cd ~/code/discord-extract && .venv/bin/dce export 1562136131133382799 --store discord-archive --out "$HOME/downloads/Discord Archive/WTC/ch-11-gideon-greenspan" --format all --threads --attachments --resync-days 7'
+        'cd ~/code/discord-extract && .venv/bin/dce export 1562136131133382799 --store discord-archive --out "$HOME/Claude Tasks/challenge-packs/2026-11-gideon-greenspan/chat-extract" --format all --threads --attachments --resync-days 7'
     );
 });
 

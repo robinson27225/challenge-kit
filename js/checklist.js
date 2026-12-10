@@ -3,6 +3,7 @@
 // date in her list have none here either (due is null): the kit does not guess dates.
 import { addDays, dayMon, weekdayIndex, weekdayName } from "./dates.js";
 import { EDIT_BADGES_URL } from "./blocks/badges.js";
+import { packFolder } from "./blocks/pack.js";
 
 export const fridayAfter = (iso) => addDays(iso, ((5 - weekdayIndex(iso) + 7) % 7) || 7);
 
@@ -43,7 +44,9 @@ export function buildChecklist(c, d) {
         ]);
     // WikiTree+ Team page (team login): "Import users" adds late sign-ups to the Scoreboard, "Update results" pulls in the bounty sheet.
     const team = { href: "https://plus.wikitree.com/team.htm", hrefText: "(WikiTree+ Team page)" };
-    const handout = (zooms) => `the Space page markup, the Scoreboard, the Distances tab of the Scoreboard, the chat extract, the G2G collaboration post answers and comments, and the ${zooms} Zoom transcripts`;
+    const folder = packFolder(c, d);
+    const pack = { tab: "pack" };
+    const handout = (zooms) => `the challenge pack folder (${folder}): the Scoreboard pages (with Distances), the G2G collaboration post answers and comments, the Space page with its changes, the chat extract, and the ${zooms} Zoom transcripts`;
     const REGISTRATION = T(-31);
 
     const sections = [
@@ -150,6 +153,7 @@ export function buildChecklist(c, d) {
                 item("g-signups", `Sign-ups into the Tracker: on the G2G registration post, click the "Challenge sign-ups" bookmark, check the list on the Badges tab, then add the new rows and the X's in the column headed ${w.n} of the ${w.year} Participants tab`, T(-1), { tab: "badges" }),
                 item("g-badges",`Badge participants (\`challenge_${w.yy}\`): the IDs in column A of the ${w.year} Participants tab of the Challenge Tracker, rows with an X in the column headed ${w.n} (columns G to R are headed 12 down to 1; "Get the list" on the Badges tab does this)`, T(-1), badge),
                 item("g-email-list", `Participant email list to the captain: column F of the ${w.year} Participants tab of the Challenge Tracker, rows with an X in the column headed ${w.n} (BCC the participants; Eowyn, Aleš, Azure, Greg, and Celia in To)`, T(-1)),
+                item("g-pack-folder", `Make the challenge pack folder \`${folder}\` and save this challenge's kit file in it (Save to file at the top of the form)`, T(-1), pack),
                 item("g-threads", "Discord threads (Team Assistance Needed, Profiles Needed, and Category Needed), with each thread's link pasted into the starting message", T(-1), { tab: "discord" }),
             ],
         },
@@ -175,6 +179,7 @@ export function buildChecklist(c, d) {
                 ]),
                 ...inGroup("MVP (before the Wrap-up, where it is announced)", [
                     item("h-extract-1", "Run ChatExtract (the Discord bot; the command is on the Discord tab) on the `#current-challenge` channel before the wrap-up", T(7), { dueLabel: `before the Wrap-up (${dayMon(T(7))})`, tab: "discord" }),
+                    item("h-pack-1", "Fill the challenge pack for the MVP: the Scoreboard pages (button on the Challenge pack tab), the \"Challenge capture\" bookmark on the G2G collaboration post and again on the Space page, the chat extract, and the Kick-off and Weekend Chat transcripts", T(7), { dueLabel: `before the Wrap-up (${dayMon(T(7))})`, ...pack }),
                     item("h-mvp-ask", `Pick the MVP with Claude. Give it ${handout("Kick-off and Weekend Chat")}`, T(7), { dueLabel: `before the Wrap-up (${dayMon(T(7))})` }),
                     item("h-mvp-badge", `Badge MVP (\`challenge_mvp_${w.yy}\`): the MVP you picked with Claude (the ${w.year} MVP list starts fresh)`, T(7), { dueLabel: `before the Wrap-up (${dayMon(T(7))})`, ...badge }),
                 ]),
@@ -206,6 +211,7 @@ export function buildChecklist(c, d) {
             items: [
                 item("j-drive", "Reveal images in Google Drive, shared with the guest (put the link in the form)", c.revealDate, { dueLabel: "after the reveal" }),
                 item("j-follow-up", "Resources email to the guest after the reveal (Cc Greg, Celia, and Eowyn)", c.revealDate, { dueLabel: "after the reveal", tab: "emails" }),
+                item("j-pack-2", "Fill the challenge pack again for the Highlights post: the Scoreboard pages, the \"Challenge capture\" bookmark on the G2G collaboration post and on the Space page, the final chat extract, and the Wrap-up transcript", c.revealDate, { dueLabel: "after the reveal", ...pack }),
                 item("j-highlights-ask", `Draft the Highlights post with Claude. Give it the same set again, brought up to date: ${handout("Kick-off, Weekend Chat, and Wrap-up")}`, fridayAfter(c.revealDate), { dueLabel: `by ${day(fridayAfter(c.revealDate))}` }),
                 item("j-highlights", `${day(fridayAfter(c.revealDate))}: Highlights social media post and G2G Highlights post`, fridayAfter(c.revealDate)),
                 item("j-late-signups", `Last late sign-ups check: the "Challenge sign-ups" bookmark on the G2G registration post and the Profiles tab of the Scoreboard. For each newcomer: a row and an X on the ${w.year} Participants tab, the participant badge (\`challenge_${w.yy}\`), then press Import users on the WikiTree+ Team page`, fridayAfter(c.revealDate), { dueLabel: "after the Highlights post", ...team }),

@@ -14,6 +14,7 @@ import { postRevealEmail } from "./blocks/reveal-email.js";
 import { leadersEmail } from "./blocks/leaders-email.js";
 import { badgeList, EDIT_BADGES_URL } from "./blocks/badges.js";
 import { readList, cleanIds, checkSignups, checkProfiles } from "./blocks/badge-lists.js";
+import { packFolder, packContents, readScoreboardPages } from "./blocks/pack.js";
 import { trackerFills } from "./tracker.js";
 import { gateEnabled, isUnlocked, checkCode, remember, forget } from "./gate.js";
 import { discordStart, discordTeamThread, discordExtractCommand } from "./blocks/discord.js";
@@ -709,6 +710,56 @@ function renderBadges(c, d) {
     ];
 }
 
+const packState = new Map();
+
+/** "Challenge pack": the folder for this challenge, what goes in it, and the button that saves the Scoreboard pages. */
+function renderPack(c, d) {
+    const key = `${c.year}|${c.number}`;
+    const saved = packState.get(key) || { message: "", ok: true };
+    packState.set(key, saved);
+    const folder = packFolder(c, d);
+    const out = h("div", { class: saved.ok ? "form-text mt-2" : "alert alert-warning py-2 mt-2 mb-0", text: saved.message });
+    const folderBtn = h("button", { type: "button", class: "btn btn-secondary btn-sm", onclick: () => copyText(folder, folderBtn) }, "Copy the folder path");
+    const save = h("button", { type: "button", class: "btn btn-primary btn-sm" }, "Save the Scoreboard pages");
+    save.addEventListener("click", async () => {
+        save.disabled = true;
+        save.textContent = "Reading WikiTree+...";
+        const r = await readScoreboardPages(c, d, (url, opts) => window.fetch(url, opts));
+        save.disabled = false;
+        save.textContent = "Save the Scoreboard pages";
+        saved.ok = r.ok;
+        if (r.ok) {
+            download(r.name, r.text, "text/plain;charset=utf-8");
+            saved.message = `Saved ${r.name} to your Downloads folder (${r.got} of 4 pages read${r.problems.length ? `; not read: ${r.problems.join("; ")}` : ""}). Move it to the pack folder.`;
+        } else {
+            saved.message = r.message;
+        }
+        out.className = saved.ok ? "form-text mt-2" : "alert alert-warning py-2 mt-2 mb-0";
+        out.textContent = saved.message;
+    });
+    const rows = packContents(c, d).map((f) => h("tr", {}, h("td", { text: f.what }), h("td", { text: f.how })));
+    return [
+        h("p", { text: "One folder per challenge holds everything Claude needs to pick the MVP before the Wrap-up and to write the Highlights post. Keep this challenge's saved kit file in it too." }),
+        h("section", { class: "card mb-3" }, h("div", { class: "card-body" },
+            h("h3", { class: "h5", text: "Folder for this challenge" }),
+            h("p", { class: "mb-2" }, h("code", { text: folder })),
+            folderBtn,
+            h("p", { class: "form-text mt-2 mb-0", text: "Make it once, before the kick-off. Files saved from the browser land in Downloads first; move them here, or ask Claude to move the new WTC files for you." }),
+        )),
+        h("section", { class: "card mb-3" }, h("div", { class: "card-body" },
+            h("h3", { class: "h5", text: "What goes in it" }),
+            h("table", { class: "table table-sm" }, h("thead", {}, h("tr", {}, ["What", "Where it comes from"].map((t) => h("th", { text: t })))), h("tbody", {}, rows)),
+            h("p", { class: "form-text mb-0", text: 'Save the set twice: before the Wrap-up (for the MVP) and after the reveal (for the Highlights post). The file names end in the date and time, so the two sets stay apart. The bookmark is the "Challenge capture" bookmark; its install steps are kept outside the kit.' }),
+        )),
+        h("section", { class: "card mb-3" }, h("div", { class: "card-body" },
+            h("h3", { class: "h5", text: "Save the Scoreboard pages" }),
+            h("p", { class: "form-text", text: "Reads the Scoreboard, Distances, Profiles, and Connections tabs of this challenge on WikiTree+ and saves them as one text file. The kit only reads; it works on apps.wikitree.com. If WikiTree+ cannot be read from your browser, copy each tab (Cmd+A, Cmd+C) into a text file in the folder." }),
+            save,
+            out,
+        )),
+    ];
+}
+
 const TABS = [
     ["ancestors", "Great-grandparents", () => renderAncestors(), false],
     ["hold", "Hold and notes", (c, d) => renderHold(c, d), true],
@@ -719,6 +770,7 @@ const TABS = [
     ["discord", "Discord", (c, d) => [blockCard("#current-challenge starting message", discordStart(c, d)), blockCard("WikiTree Team Assistance Needed thread message", discordTeamThread()), blockCard("Chat extract (ChatExtract) terminal command", discordExtractCommand(c, d))], true],
     ["badges", "Badges", (c, d) => renderBadges(c, d), true],
     ["ics", "Calendar file", (c, d) => renderIcs(c, d), true],
+    ["pack", "Challenge pack", (c, d) => renderPack(c, d), true],
     ["checklist", "Checklist", (c, d) => renderChecklist(c, d), true],
 ];
 

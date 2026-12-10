@@ -202,8 +202,12 @@ test("checklist: the new items are there (chat extract twice, and the MVP step w
     const items = Object.fromEntries(buildChecklist(c, derive(c)).flatMap((s) => s.items).map((i) => [i.id, i]));
     assert.match(items["h-extract-1"].text, /ChatExtract.*before the wrap-up/);
     assert.match(items["i-extract-2"].text, /ChatExtract.*again, before the reveal/);
-    assert.match(items["h-mvp-ask"].text, /^Pick the MVP with Claude\. Give it the Space page markup.*Scoreboard.*Distances tab.*chat extract.*G2G collaboration post answers and comments, and the Kick-off and Weekend Chat Zoom transcripts$/);
+    assert.match(items["h-mvp-ask"].text, /^Pick the MVP with Claude\. Give it the challenge pack folder \(~\/Claude Tasks\/challenge-packs\/2027-1-.*\): the Scoreboard pages.*G2G collaboration post answers and comments, the Space page with its changes, the chat extract, and the Kick-off and Weekend Chat Zoom transcripts$/);
     assert.match(items["j-highlights-ask"].text, /^Draft the Highlights post with Claude\. Give it the same set again.*Kick-off, Weekend Chat, and Wrap-up Zoom transcripts$/);
+    assert.equal(items["h-pack-1"].due, "2027-01-28", "fill the pack before the Wrap-up");
+    assert.match(items["h-pack-1"].text, /Fill the challenge pack for the MVP.*Challenge capture.*Kick-off and Weekend Chat transcripts/);
+    assert.match(items["j-pack-2"].text, /Fill the challenge pack again for the Highlights post/);
+    assert.equal(items["g-pack-folder"].due, "2027-01-20");
     assert.equal(items["j-highlights-ask"].due, "2027-02-05", "the Friday after the reveal");
     assert.equal(items["i-mvp-ask"], undefined, "the MVP step moved from I to H");
     assert.equal(items["i-highlights-ask"], undefined, "the Highlights draft is after the reveal");
