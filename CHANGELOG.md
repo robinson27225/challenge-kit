@@ -4,6 +4,22 @@ Versions before 1.0.0 were the app being tried (0.3.0 was the first one uploaded
 and `RELEASED` in `js/config.js`, `version` in `package.json`, and add an entry here (a test checks that they agree).
 Documentation-only changes (README) do not get a new version.
 
+## 1.14.0 (Not yet released)
+- **New "Social posts" tab.** It makes the file the Social Scheduler's new **Import a challenge** button reads, so all of the
+  challenge's posts go into the Scheduler in one go. The tab shows each post (stage, date, time), the values the Scheduler's
+  `WTC_` templates will use (week, guest, dates, date, time, his/her/their, YouTube id, G2G post numbers), and a Download button.
+  The file is named `social-import-YYYY-NN.json` and the challenge is named `WTC YYYY NN` (for example `WTC 2027 01`). The file
+  holds values and times only; the wording stays in your Scheduler templates. It never holds an email address or a link.
+- **Times:** every post is set for 5:30am Pacific (the kit works out UTC for you, winter or summer). The Scheduler lets you change
+  each time before scheduling, for a challenge that starts at a different hour or day.
+- **G2G numbers by stage:** Registration Open through Two Days use the registration post; Kick-Off through Wrap-Up use the
+  collaboration post; Highlights uses the new "G2G Highlights post number" box. A stage whose post number is not known yet is left
+  out of the ticked rows with a note, so you can import it later.
+- **The Short** carries a stand-in YouTube id. After you publish the Short, put the real link into the queued posts with the
+  Scheduler's **Replace text in queued posts**.
+- **Checklist:** the Registration Open step now says to import the file into the Scheduler, and the "6am" social post steps say
+  5:30am PT. A note appears when the start is not a Thursday.
+
 ## 1.13.0 (Released 10 December 2026)
 - **One bounty sheet for every year.** From 2027 the bounty tabs are named by year and challenge number (2027-1 to 2027-12), so
   the kit says "tab 2027-1" in the checklist, the Badges tab, and the Connection IDs note, and reads that tab. Before 2027 (the

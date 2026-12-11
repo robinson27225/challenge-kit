@@ -172,6 +172,7 @@ js/blocks/leaders-email.js
 js/blocks/mass-email.js
 js/blocks/pack.js
 js/blocks/reveal-email.js
+js/blocks/social-import.js
 js/blocks/space.js
 js/blocks/zoom-videos.js
 ```

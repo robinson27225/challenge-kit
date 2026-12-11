@@ -122,7 +122,7 @@ export function buildChecklist(c, d) {
                     item("c-guest-email", "Links & Details email to the guest", REGISTRATION, { tab: "emails" }),
                     item("c-captain-badge", `Badge team captain (\`challenge_captain_${w.yy}\`), plus the Team Captain Instructions page if this is a new captain`, REGISTRATION, badge),
                 ]),
-                ...inGroup("Social media", [post("c-post-open", "Registration Open Short", REGISTRATION)]),
+                ...inGroup("Social media", [post("c-post-open", "Registration Open Short. In the Scheduler (Queue, then Import a challenge), import the file from the Social posts tab: it schedules every post that already has its G2G number. Publish the Short on YouTube, then replace the stand-in YouTube ID in the queued posts (Queue, then Replace text in queued posts)", REGISTRATION, undefined, { tab: "social" })]),
             ],
         },
         {
@@ -164,14 +164,14 @@ export function buildChecklist(c, d) {
                 ...inGroup("Kick-off", [
                     item("h-collab", `${day(T(0))} morning, before the Zoom: G2G collaboration post with the eight great-grandparents added as answers. Put its number in the form, then update the Collaborate and bounty lines on the Space page and the G2G link line of the Discord starting message`, T(0), { tab: "g2g" }),
                     item("h-outline", `Run the kick-off outline script (${w.year}, challenge ${w.n}) and confirm what it found`, T(0)),
-                    item("h-kickoff", `${day(T(0))}: Kick-off social media post at 6am, Zoom at ${s.kickoff.etLabel} (the guest attends)`, T(0)),
+                    item("h-kickoff", `${day(T(0))}: Kick-off social media post at 5:30am PT, Zoom at ${s.kickoff.etLabel} (the guest attends)`, T(0)),
                 ]),
                 ...inGroup("Every day, Kick-off to Wrap-up", [
                     item("h-daily-signups", `Late sign-ups: check the G2G registration post (the "Challenge sign-ups" bookmark, then the Badges tab) and the Profiles tab of the Scoreboard (anyone making profiles who has not signed up). For each newcomer: a row and an X on the ${w.year} Participants tab, the participant badge (\`challenge_${w.yy}\`; they only count once badged), then press Import users on the WikiTree+ Team page`, T(0), { dueLabel: `daily, ${dayMon(T(0))} to ${dayMon(T(7))}`, ...team }),
                     item("h-daily-bounties", `Bounties: after you give bounty points on bounty sheet tab ${w.tab}, press Update results on the WikiTree+ Team page so the Scoreboard picks them up`, T(0), { dueLabel: `daily, ${dayMon(T(0))} to ${dayMon(T(7))}`, ...team }),
                 ]),
                 ...afterZoom("kickoff", "Kick-off", T(0)),
-                ...inGroup("Weekend Chat", [item("h-chat", `${day(T(2))}: Weekend Chat social media post at 6am, Zoom at ${s.chat.etLabel}`, T(2))]),
+                ...inGroup("Weekend Chat", [item("h-chat", `${day(T(2))}: Weekend Chat social media post at 5:30am PT, Zoom at ${s.chat.etLabel}`, T(2))]),
                 ...afterZoom("chat", "Weekend Chat", T(2)),
                 ...inGroup("Midweek", [
                     post("h-post-halfway", "Halfway (no stats)", T(3), day(T(3))),
@@ -186,7 +186,7 @@ export function buildChecklist(c, d) {
                     item("h-mvp-ask", `Pick the MVP with Claude. Give it ${handout("Kick-off and Weekend Chat")}`, T(7), { dueLabel: `before the Wrap-up (${dayMon(T(7))})` }),
                     item("h-mvp-badge", `Badge MVP (\`challenge_mvp_${w.yy}\`): the MVP you picked with Claude (the ${w.year} MVP list starts fresh)`, T(7), { dueLabel: `before the Wrap-up (${dayMon(T(7))})`, ...badge }),
                 ]),
-                ...inGroup("Wrap-up", [item("h-wrap", `${day(T(7))}: Wrap-up social media post at 6am, Zoom at ${s.wrap.etLabel} (announce the MVP)`, T(7))]),
+                ...inGroup("Wrap-up", [item("h-wrap", `${day(T(7))}: Wrap-up social media post at 5:30am PT, Zoom at ${s.wrap.etLabel} (announce the MVP)`, T(7))]),
                 ...afterZoom("wrap", "Wrap-up", T(7)),
             ],
         },
@@ -207,7 +207,7 @@ export function buildChecklist(c, d) {
                 item("i-extract-2", "Run ChatExtract on the `#current-challenge` channel again, before the reveal (same command)", c.revealDate, { tab: "discord" }),
                 ...inGroup("Reveal", [
                     item("i-outline", "Reveal outline: the wiki markup for `Space:WikiTree_Challenge_Reveal` (sensitive finds go privately to Greg)", c.revealDate, { href: "https://www.wikitree.com/wiki/Space:WikiTree_Challenge_Reveal", hrefText: "(open the page)" }),
-                    item("i-reveal-day", `Reveal day (${dayMon(c.revealDate)}): Reveal social media post at 6am, and you support in the YouTube chat`, c.revealDate),
+                    item("i-reveal-day", `Reveal day (${dayMon(c.revealDate)}): Reveal social media post at 5:30am PT, and you support in the YouTube chat`, c.revealDate),
                 ]),
             ],
         },

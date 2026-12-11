@@ -16,6 +16,7 @@ import { massEmail } from "./blocks/mass-email.js";
 import { badgeList, EDIT_BADGES_URL } from "./blocks/badges.js";
 import { readList, cleanIds, checkSignups, checkProfiles } from "./blocks/badge-lists.js";
 import { zoomVideos } from "./blocks/zoom-videos.js";
+import { socialImport } from "./blocks/social-import.js";
 import { packFolder, packContents, readScoreboardPages } from "./blocks/pack.js";
 import { trackerFills } from "./tracker.js";
 import { gateEnabled, isUnlocked, checkCode, remember, forget } from "./gate.js";
@@ -23,7 +24,7 @@ import { discordStart, discordTeamThread, discordExtractCommand } from "./blocks
 import { toHtml, toPlain, toElements } from "./richtext.js";
 import { buildIcs, eventDetails } from "./blocks/ics.js";
 import { buildChecklist, keyDates, checklistTsv } from "./checklist.js";
-import { isValidISO, isThursday, weekdayName, parseTime, dayMon } from "./dates.js";
+import { isValidISO, isThursday, weekdayName, parseTime, dayMon, timeLabel, inZone } from "./dates.js";
 import { getPath, setPath, autoFill, load, save, exportText, importText, freshState } from "./state.js";
 import { finishLogin, renderLogin } from "./login.js";
 
@@ -156,6 +157,7 @@ const GROUPS = [
             { path: "captain.email", label: "Team captain's email", type: "text", help: "Filled from the WTC Captains tab of the Challenge Tracker (or the Participants tab for a first-time captain)." },
             { path: "g2gId", label: "G2G registration post number", type: "text", placeholder: "2103482", help: "From the G2G address, once the registration post is published." },
             { path: "collabG2gId", label: "G2G collaboration post number (kick-off morning)", type: "text", help: "From the G2G address, once the collaboration post is published. The Space page, Discord message, and after-reveal email then link to it." },
+            { path: "highlightsG2gId", label: "G2G Highlights post number", type: "text", help: "From the G2G address, once the Highlights post is published. Used for the Highlights social post's link." },
             { path: "discordChannelId", label: "Discord channel ID", type: "text" },
             { path: "revealYoutubeId", label: "Reveal YouTube video ID", type: "text", placeholder: "D2I1nFGgnxE", help: "The part after v= in the address." },
             { path: "kickoffReplayId", label: "Kick-off replay video ID (after the kick-off)", type: "text", help: "Replays are linked on the Space page only: each ID turns that Zoom line into its replay. The G2G post and Discord point to the Space page." },
@@ -503,6 +505,25 @@ function renderIcs(c, d) {
     ];
 }
 
+function renderSocial(c, d) {
+    const out = socialImport(c, d);
+    const when = (iso) => {
+        const ms = Date.parse(iso);
+        const et = inZone(ms, "America/New_York");
+        const pt = inZone(ms, "America/Los_Angeles");
+        return `${dayMon(pt.iso)}, ${timeLabel(pt.time)} PT (${timeLabel(et.time)} ET)`;
+    };
+    const rows = out.file.posts.map((p) => h("tr", {}, h("td", { text: p.label }), h("td", { text: when(p.at) }), h("td", { text: p.values.g2g ? `G2G ${p.values.g2g}` : p.stage === "reveal" ? "YouTube" : "no G2G number yet" })));
+    const button = h("button", { type: "button", class: "btn btn-primary", onclick: () => download(out.fileName, out.text, "application/json") }, `Download ${out.fileName}`);
+    return [
+        h("p", { text: "The ten challenge posts use your WTC_ templates in the Social Scheduler. This file holds only what fills their blanks (week, dates, guest, G2G post numbers, the reveal time and YouTube ID) and when each post goes out. In the Scheduler, open Queue, then Import a challenge, and choose this file and the pictures from the challenge pack folder. Nothing is sent from here." }),
+        h("table", { class: "table table-sm" }, h("thead", {}, h("tr", {}, ["Post", "Goes out", "Link"].map((t) => h("th", { text: t })))), h("tbody", {}, rows)),
+        h("div", { class: "mb-3" }, button),
+        notesList(out.notes),
+        blockCard("File contents", { text: out.text, notes: [] }),
+    ];
+}
+
 function renderChecklist(c, d) {
     const sections = buildChecklist(c, d);
     const total = sections.reduce((n, s) => n + s.items.length, 0);
@@ -803,6 +824,7 @@ const TABS = [
     ["emails", "Emails", (c, d) => [richCard("Guest: links and details", guestEmail(c, d)), massEmailCard(c, d), richCard("Project leaders and groups: help spread the word", leadersEmail(c, d)), richCard("Guest after the reveal: resources", postRevealEmail(c, d)), richCard("Past captains: captain request (not every challenge)", captainRequestEmail(c, d))], true],
     ["discord", "Discord", (c, d) => [blockCard("#current-challenge starting message", discordStart(c, d)), blockCard("WikiTree Team Assistance Needed thread message", discordTeamThread()), blockCard("Chat extract (ChatExtract) terminal command", discordExtractCommand(c, d))], true],
     ["badges", "Badges", (c, d) => renderBadges(c, d), true],
+    ["social", "Social posts", (c, d) => renderSocial(c, d), true],
     ["ics", "Calendar file", (c, d) => renderIcs(c, d), true],
     ["zooms", "Zoom videos", (c, d) => renderZoomVideos(c, d), true],
     ["pack", "Challenge pack", (c, d) => renderPack(c, d), true],

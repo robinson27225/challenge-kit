@@ -270,7 +270,8 @@ test("checklist: wording fixes (great-grandparents, no Celia brick-wall step, Bo
     assert.ok(!items.some((i) => i.id === "h-brick"));
     assert.ok(!/(^|: )Post: /m.test(text), "every post says social media post");
     const byId = Object.fromEntries(items.map((i) => [i.id, i]));
-    assert.equal(byId["c-post-open"].text, "Social media post: Registration Open Short");
+    assert.match(byId["c-post-open"].text, /^Social media post: Registration Open Short\. In the Scheduler/);
+    assert.equal(byId["c-post-open"].tab, "social");
     assert.equal(byId["e-post-week-out"].text, "Social media post: Week Out");
     assert.match(byId["b-tree"].text, /out to the great-grandparents before/);
     assert.match(byId["c-graphics"].text, /^Make the challenge graphics with Claude: say "make the challenge graphics for Mark Burdack"/);
