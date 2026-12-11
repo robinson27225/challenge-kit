@@ -4,7 +4,7 @@ Ready-to-paste text for the monthly WikiTree Challenge. Type in the guest's Wiki
 writes the hold templates, the Space page, the Calendar section, the two G2G posts (registration, and collaboration with the eight answers), the guest email, the
 captain request email, a calendar file, and a checklist with dates counted from kick-off.
 
-**Version 1.9.1, released 9 December 2026.**
+**Version 1.11.0, released 10 December 2026.**
 
 The kit only reads from WikiTree. It never writes to WikiTree, and it never posts, sends, or schedules anything. You paste,
 post, send, and import everything yourself.
@@ -32,7 +32,7 @@ file all use it.
 | Space page | Markup for the challenge's Space page |
 | Calendar section | The "Week N" section for the year's Calendar page (times in UTC) |
 | G2G posts | Two posts, each with its title, text, and WikiTree ID/URL and Tags fields: the registration post (the Monday about a month before; people sign up by answering) and the collaboration post (kick-off morning, before the Zoom, with the eight answers to add). Both close after the Highlights post. Nothing is hidden any more. G2G is a formatted-text editor, so use **Copy formatted** (the answers have no number: you type the 1. to 8.) |
-| Emails | The Links & Details email to the guest, the project leaders email (to the Google groups), the Resources email to the guest after the reveal, and (last) the captain request to past captains. Each one has **Copy formatted**; paste it into Gmail |
+| Emails | The Links & Details email to the guest, the mass email to previous participants (see below), the project leaders email (to the Google groups), the Resources email to the guest after the reveal, and (last) the captain request to past captains. Each one has **Copy formatted**; paste it into Gmail |
 | Discord | The `#current-challenge` starting message, the Team Assistance thread message, and the ChatExtract command |
 | Calendar file | A `.ics` file for the three Zooms and the reveal (import it yourself) |
 | Badges | The five challenge badges: badge ID, the comment to copy (with its link written for the Edit Badges page), where the list of people comes from, and a link to Edit Badges. For the participants, bounty hunters, and winners, "Get the list" reads their WikiTree IDs (the ticks in the challenge's column of the Challenge Tracker's Participants tab, the bounty sheet helper, and the WikiTree+ Scoreboard), ready to copy one per line (the form Edit Badges takes), with a paste box when a sheet cannot be read. The Challenge Tracker helper and bounty sheet helper links are typed into Standing details and kept in the browser only |
@@ -92,6 +92,20 @@ Scoreboard, Distances, Profiles, and Connections tabs on WikiTree+ and saves the
 collaboration post and the Space page (with its change list) are saved by the "Challenge capture" bookmark, kept outside this
 repository with its install steps. The chat extract, Zoom transcripts, and the kit's own saved file are added by hand. Files
 land in Downloads first; move them to the folder.
+
+### Zoom videos
+
+The **Zoom videos** tab writes the YouTube title, description, and tags for the three Zoom replays from the form, so the text
+is done before kick-off. Upload each video right after its Zoom and paste. The notes under each one say whether it is public or
+unlisted.
+
+### Mass email to previous participants
+
+The **Emails** tab writes the whole message for the Mass Mail sheet's script. **Copy for the script**, then in the sheet choose
+Extensions, Apps Script, paste it over everything in the **Message** file, save, and run `previewMassEmail`, `sendTestEmail`,
+and `sendMassEmail` (or use the sheet's Mass mail menu). The script will not send to everyone if the message still has a
+[PLACEHOLDER] in it or its kick-off date has passed. The sheet and the sending part of the script are kept outside this
+repository, because the sheet holds email addresses.
 
 ### Profiles tab check
 
@@ -155,8 +169,11 @@ js/blocks/g2g.js
 js/blocks/hold.js
 js/blocks/ics.js
 js/blocks/leaders-email.js
+js/blocks/mass-email.js
+js/blocks/pack.js
 js/blocks/reveal-email.js
 js/blocks/space.js
+js/blocks/zoom-videos.js
 ```
 
 Do **not** upload `tests/`, `package.json`, or anything from `~/code/docs/challenge-kit/` (those hold your real example

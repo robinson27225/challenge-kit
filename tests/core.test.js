@@ -217,7 +217,7 @@ test("checklist: the new items are there (chat extract twice, and the MVP step w
 test("checklist: names and numbers come from the form", () => {
     const c = mark();
     const items = Object.fromEntries(buildChecklist(c, derive(c)).flatMap((s) => s.items).map((i) => [i.id, i]));
-    assert.match(items["d-previous"].text, /NEXT_ROW_WTC1/);
+    assert.match(items["d-previous"].text, /Mass Mail sheet/);
     assert.match(items["j-discord"].text, /#ch-1-mark-burdack/);
     assert.match(items["c-help-row"].text, /Burdack-1\.png/);
     assert.match(items["c-graphics-1"].text, /WikiTree_Challenge_2027_Challenge_1-1\.png/);
@@ -340,7 +340,7 @@ test("the version in config.js matches package.json and the changelog", () => {
 });
 
 test("no em dash in anything the kit writes (the one in the Space page's Free Space line is Azure's own page text)", () => {
-    const files = ["js/blocks/emails.js", "js/blocks/g2g.js", "js/blocks/hold.js", "js/blocks/calendar.js", "js/blocks/ics.js", "js/checklist.js", "js/derive.js"];
+    const files = ["js/blocks/emails.js", "js/blocks/g2g.js", "js/blocks/hold.js", "js/blocks/calendar.js", "js/blocks/ics.js", "js/blocks/zoom-videos.js", "js/checklist.js", "js/derive.js"];
     for (const f of files) {
         const text = fs.readFileSync(path.join(root, f), "utf8");
         assert.ok(!text.includes("—"), `${f} has an em dash`);

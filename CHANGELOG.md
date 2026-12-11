@@ -4,6 +4,19 @@ Versions before 1.0.0 were the app being tried (0.3.0 was the first one uploaded
 and `RELEASED` in `js/config.js`, `version` in `package.json`, and add an entry here (a test checks that they agree).
 Documentation-only changes (README) do not get a new version.
 
+## 1.11.0 (Released 10 December 2026)
+- **Emails tab: the mass email to previous participants.** It is written from the form, and **Copy for the script** copies the
+  whole message (the subject, the plain text, and the formatted text) ready to paste over the Message file of the Mass Mail
+  sheet's script. Nothing has to be edited by hand for a new challenge. The list and the sending stay in the Mass Mail sheet.
+- **Checklist:** the previous participants step opens the Emails tab.
+
+## 1.10.0 (Released 10 December 2026, as part of 1.11.0)
+- **New tab: Zoom videos.** The YouTube title, description, and tags for the Kick-off, Weekend Chat, and Wrap-up replays, all
+  written from the form before kick-off. Each has its own Copy buttons, and a note saying whether the video is public or
+  unlisted and when to tag the guest. The G2G link changes from the sign-up post to the collaboration post by itself.
+- **Checklist:** a step on the Wednesday before to read through the text, and each "Upload the video" step opens the new tab.
+- **Checklist:** the mass email steps match the new Mass Mail sheet. There is no `PROP` name to change for each challenge.
+
 ## 1.9.1 (Released 9 December 2026)
 - **ChatExtract command now writes into the challenge pack folder.** The command on the Discord tab saves to
   `~/Claude Tasks/challenge-packs/<year>-<number>-<guest>/chat-extract` (it was `Discord Archive/WTC/ch-<number>-<guest>`).

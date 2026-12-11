@@ -39,7 +39,7 @@ export function buildChecklist(c, d) {
         inGroup(label, [
             item(`h-${key}-transcript`, `${label} transcript into the Zoom archive for challenge week ${w.n}`, iso, { dueLabel: `after the ${label}` }),
             item(`h-${key}-edit`, `Download and edit the ${label} recording`, iso, { dueLabel: `after the ${label}` }),
-            item(`h-${key}-upload`, `Upload the ${label} video to YouTube (public with the guest tagged if the guest was there, otherwise unlisted)`, iso, { dueLabel: `after the ${label}` }),
+            item(`h-${key}-upload`, `Upload the ${label} video to YouTube (public with the guest tagged if the guest was there, otherwise unlisted). Its title, description, and tags are on the Zoom videos tab`, iso, { dueLabel: `after the ${label}`, tab: "zooms" }),
             item(`h-${key}-links`, `Put the ${label} replay's video ID in the form and paste the updated Event Schedule and Links section on the Space page (the G2G post and Discord point there)`, iso, { dueLabel: `after the ${label}`, tab: "space" }),
         ]);
     // WikiTree+ Team page (team login): "Import users" adds late sign-ups to the Scoreboard, "Update results" pulls in the bounty sheet.
@@ -60,7 +60,6 @@ export function buildChecklist(c, d) {
                 item("a-tracker-tabs", `${w.year} tabs in the Tracker (Calendar, Participants, CC7 Count, Scoreboard)`, null, { dueLabel: "before registration setup" }),
                 item("a-bounty-sheet", `WTC Bounty ${w.year} sheet, with tab 1 cleared`, null, { dueLabel: "before registration setup" }),
                 item("a-badge-category", `Captain badge link is \`challenge_captain_${w.yy}\`, and the space page category is \`WikiTree Challenge ${w.year} Work Pages\``, null, { dueLabel: "before registration setup" }),
-                item("a-prop", `Apps Script \`PROP\` naming checked for ${w.year}`, null, { dueLabel: "before registration setup" }),
                 item("a-review-g2g", `Yearly Review G2G post for ${Number(w.year) - 1}`, null, { dueLabel: "before registration setup" }),
             ],
         },
@@ -131,7 +130,7 @@ export function buildChecklist(c, d) {
             title: "Outreach",
             note: "7 to 14 days before kick-off.",
             items: [
-                item("d-previous", `Previous participants email through the Apps Script (\`PROP\` = \`NEXT_ROW_WTC${w.n}\`, plus whatever ${w.year} naming you choose)`, T(-14), { dueLabel: `${dayMon(T(-14))} to ${dayMon(T(-7))}` }),
+                item("d-previous", "Previous participants email: copy it from the Emails tab into the Message file of the Mass Mail sheet's script, then run the preview, the test, and the send", T(-14), { dueLabel: `${dayMon(T(-14))} to ${dayMon(T(-7))}`, tab: "emails" }),
                 item("d-leaders", "Project leaders email to the Google group (with the Team and Ambassadors groups on Cc)", T(-14), { dueLabel: `${dayMon(T(-14))} to ${dayMon(T(-7))}`, tab: "emails" }),
                 item("d-other", "Other community posts as fitting", T(-14), { dueLabel: `${dayMon(T(-14))} to ${dayMon(T(-7))}` }),
             ],
@@ -154,6 +153,7 @@ export function buildChecklist(c, d) {
                 item("g-badges",`Badge participants (\`challenge_${w.yy}\`): the IDs in column A of the ${w.year} Participants tab of the Challenge Tracker, rows with an X in the column headed ${w.n} (columns G to R are headed 12 down to 1; "Get the list" on the Badges tab does this)`, T(-1), badge),
                 item("g-email-list", `Participant email list to the captain: column F of the ${w.year} Participants tab of the Challenge Tracker, rows with an X in the column headed ${w.n} (BCC the participants; Eowyn, Aleš, Azure, Greg, and Celia in To)`, T(-1)),
                 item("g-pack-folder", `Make the challenge pack folder \`${folder}\` and save this challenge's kit file in it (Save to file at the top of the form)`, T(-1), pack),
+                item("g-zoom-videos", "Read through the YouTube text for the three Zoom replays on the Zoom videos tab, so each upload is only copy and paste", T(-1), { tab: "zooms" }),
                 item("g-threads", "Discord threads (Team Assistance Needed, Profiles Needed, and Category Needed), with each thread's link pasted into the starting message", T(-1), { tab: "discord" }),
             ],
         },

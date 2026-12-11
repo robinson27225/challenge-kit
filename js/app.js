@@ -12,8 +12,10 @@ import { g2gTitle, g2gBody, g2gAnswers, g2gFields, collabTitle, collabBody } fro
 import { guestEmail, captainRequestEmail } from "./blocks/emails.js";
 import { postRevealEmail } from "./blocks/reveal-email.js";
 import { leadersEmail } from "./blocks/leaders-email.js";
+import { massEmail } from "./blocks/mass-email.js";
 import { badgeList, EDIT_BADGES_URL } from "./blocks/badges.js";
 import { readList, cleanIds, checkSignups, checkProfiles } from "./blocks/badge-lists.js";
+import { zoomVideos } from "./blocks/zoom-videos.js";
 import { packFolder, packContents, readScoreboardPages } from "./blocks/pack.js";
 import { trackerFills } from "./tracker.js";
 import { gateEnabled, isUnlocked, checkCode, remember, forget } from "./gate.js";
@@ -396,6 +398,14 @@ function richCard(title, out, extra = []) {
     return h("div", { class: "block" }, h("div", { class: "block-head" }, h("h3", { text: title }), h("div", { class: "d-flex gap-2" }, extra, copy)), headers, preview, notesList(out.notes));
 }
 
+/** The mass email: shown as people will see it, copied as the Message file of the Mass Mail script. */
+function massEmailCard(c, d) {
+    const out = massEmail(c, d);
+    const copy = h("button", { type: "button", class: "btn btn-primary btn-sm", onclick: () => copyText(out.script, copy) }, "Copy for the script");
+    return h("div", { class: "block" }, h("div", { class: "block-head" }, h("h3", { text: "Previous participants: mass email" }), copy),
+        h("div", { class: "mail-headers" }, h("b", { text: "Subject: " }), out.subject), h("div", { class: "rich-preview" }, toElements(out.body)), notesList(out.notes));
+}
+
 const needMessage = (missing) => h("div", { class: "alert alert-info" }, `To make this text, fill in: ${missing.join(", ")}.`);
 const needSlots = () => h("div", { class: "alert alert-info" }, "Look up the guest first (the Look up button next to the WikiTree ID). The great-grandparents come from WikiTree.");
 
@@ -760,16 +770,29 @@ function renderPack(c, d) {
     ];
 }
 
+/** "Zoom videos": the YouTube title, description, and tags for the three replays, all written before kick-off. */
+function renderZoomVideos(c, d) {
+    const copyBtn = (label, text) => {
+        const b = h("button", { type: "button", class: "btn btn-secondary btn-sm", onclick: () => copyText(text, b) }, label);
+        return b;
+    };
+    return [
+        h("p", { text: "The YouTube text for all three Zoom replays, ready before kick-off. Upload each video right after its Zoom (the captain's Friday and Sunday emails link to the replays) and paste its title, description, and tags from here." }),
+        zoomVideos(c, d).map((v) => blockCard(`${v.label}: ${v.title}`, { text: v.description, notes: v.notes }, [copyBtn("Copy title", v.title), copyBtn("Copy tags", v.tags)])),
+    ];
+}
+
 const TABS = [
     ["ancestors", "Great-grandparents", () => renderAncestors(), false],
     ["hold", "Hold and notes", (c, d) => renderHold(c, d), true],
     ["space", "Space page", (c, d) => blockCard("Space page markup", spacePage(c, d, ancestors && ancestors.ok ? ancestors.slots : [])), true],
     ["calendar", "Calendar section", (c, d) => blockCard("Calendar page section", calendarSection(c, d)), true],
     ["g2g", "G2G posts", (c, d) => renderG2g(c, d), true],
-    ["emails", "Emails", (c, d) => [richCard("Guest: links and details", guestEmail(c, d)), richCard("Project leaders and groups: help spread the word", leadersEmail(c, d)), richCard("Guest after the reveal: resources", postRevealEmail(c, d)), richCard("Past captains: captain request (not every challenge)", captainRequestEmail(c, d))], true],
+    ["emails", "Emails", (c, d) => [richCard("Guest: links and details", guestEmail(c, d)), massEmailCard(c, d), richCard("Project leaders and groups: help spread the word", leadersEmail(c, d)), richCard("Guest after the reveal: resources", postRevealEmail(c, d)), richCard("Past captains: captain request (not every challenge)", captainRequestEmail(c, d))], true],
     ["discord", "Discord", (c, d) => [blockCard("#current-challenge starting message", discordStart(c, d)), blockCard("WikiTree Team Assistance Needed thread message", discordTeamThread()), blockCard("Chat extract (ChatExtract) terminal command", discordExtractCommand(c, d))], true],
     ["badges", "Badges", (c, d) => renderBadges(c, d), true],
     ["ics", "Calendar file", (c, d) => renderIcs(c, d), true],
+    ["zooms", "Zoom videos", (c, d) => renderZoomVideos(c, d), true],
     ["pack", "Challenge pack", (c, d) => renderPack(c, d), true],
     ["checklist", "Checklist", (c, d) => renderChecklist(c, d), true],
 ];
