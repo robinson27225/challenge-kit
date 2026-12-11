@@ -4,7 +4,7 @@ Versions before 1.0.0 were the app being tried (0.3.0 was the first one uploaded
 and `RELEASED` in `js/config.js`, `version` in `package.json`, and add an entry here (a test checks that they agree).
 Documentation-only changes (README) do not get a new version.
 
-## 1.14.0 (Not yet released)
+## 1.14.0 (Released 10 December 2026)
 - **New "Social posts" tab.** It makes the file the Social Scheduler's new **Import a challenge** button reads, so all of the
   challenge's posts go into the Scheduler in one go. The tab shows each post (stage, date, time), the values the Scheduler's
   `WTC_` templates will use (week, guest, dates, date, time, his/her/their, YouTube id, G2G post numbers), and a Download button.
