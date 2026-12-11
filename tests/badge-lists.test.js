@@ -75,10 +75,11 @@ test("readList: participants from the Tracker helper, checked against the column
 test("bounty hunters: the Apps Script helper first, the sheet itself only if there is no helper", () => {
     const viaScript = bountySource(challenge({ number: "12", standing: { bountyScriptUrl: SCRIPT, bountySheetUrl: BOUNTY } }));
     assert.equal(viaScript.url, `${SCRIPT}?tab=12&year=2027`);
-    assert.match(viaScript.where, /all three sections of tab 12/);
+    assert.match(viaScript.where, /all three sections of tab 2027-12/);
     assert.equal(viaScript.json, true);
     const viaSheet = new URL(bountySource(challenge({ number: "12", standing: { bountySheetUrl: BOUNTY } })).url);
-    assert.equal(viaSheet.searchParams.get("sheet"), "12");
+    assert.equal(viaSheet.searchParams.get("sheet"), "2027-12", "from 2027 one sheet holds every year, tabs named year-number");
+    assert.equal(new URL(bountySource(challenge({ number: "12", year: "2026", standing: { bountySheetUrl: BOUNTY } })).url).searchParams.get("sheet"), "12", "a 2026 sheet has plain numbered tabs");
     assert.equal(viaSheet.searchParams.get("range"), BOUNTY_RANGE);
     assert.equal(BOUNTY_RANGE, "A1:A1000");
     assert.match(bountySource(challenge()).need, /helper link/);

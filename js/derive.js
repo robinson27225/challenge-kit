@@ -50,6 +50,12 @@ export function checker() {
 }
 
 /** What the kit still needs before a block can be trusted. */
+/** The bounty sheet tab for a challenge: "2027-1" from 2027 (one sheet holds every year), the plain number before that (one sheet a year). */
+export function bountyTabName(year, number) {
+    const y = Number(year);
+    return y >= 2027 ? `${y}-${number}` : String(number);
+}
+
 export function derive(c) {
     const year = parseISO(c.start).y;
     const yy = String(c.year || year).slice(-2);
@@ -76,7 +82,7 @@ export function derive(c) {
     const utm = `utm_source=wikitree&utm_medium=Space:WikiTree_Challenge_${c.year}_Challenge_${n}&utm_campaign=${playlistTag}`;
     const gid = g.id;
     return {
-        year: c.year, yy, number: n, playlistTag, sessions,
+        year: c.year, yy, number: n, bountyTab: bountyTabName(c.year, n), playlistTag, sessions,
         endIso: sessions.wrap.iso,
         pn: PRONOUNS[g.pronoun] || PRONOUNS.they,
         first: g.name ? g.name.split(" ")[0] : "",

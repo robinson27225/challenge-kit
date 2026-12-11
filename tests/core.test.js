@@ -344,7 +344,7 @@ test("checklist: badges name the badge ID and where the list comes from, and lin
     assert.doesNotMatch(byId["g-badges"].text + byId["g-email-list"].text, /challenge column matches/);
     assert.match(byId["h-mvp-badge"].text, /`challenge_mvp_27`/);
     assert.match(byId["i-winners-badge"].text, /`challenge_winner_27`\): the top five scorers on the Scoreboard/);
-    assert.match(byId["i-bounty-badge"].text, /`challenge_bounty_27`\): every researcher ID in the Connection, Brick Wall, and Discovery sections of bounty sheet tab 1/);
+    assert.match(byId["i-bounty-badge"].text, /`challenge_bounty_27`\): every researcher ID in the Connection, Brick Wall, and Discovery sections of bounty sheet tab 2027-1/);
     for (const id of ["c-captain-badge", "g-badges", "h-mvp-badge", "i-winners-badge", "i-bounty-badge"]) {
         assert.equal(byId[id].href, "https://www.wikitree.com/wiki/Special:EditBadges");
         assert.equal(byId[id].tab, "badges");

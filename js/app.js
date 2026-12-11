@@ -204,7 +204,7 @@ const GROUPS = [
             { path: "standing.wtcAccount", label: "Project account (profile manager, hold template)", type: "text" },
             { path: "standing.discordServerId", label: "Discord server ID", type: "text" },
             { path: "playlistId", label: "YouTube playlist ID (only to override)", type: "text", help: "Leave empty to use the playlist built in for the year (2026 and 2027)." },
-            { path: "standing.bountySheetUrl", label: "Bounty sheet link (Google Sheet for the year)", type: "text", help: "Saved in this browser only. The sheet has one tab per challenge number. For a challenge in an older year, paste that year's sheet link (and its helper link below)." },
+            { path: "standing.bountySheetUrl", label: "Bounty sheet link (the WTC Bounty sheet)", type: "text", help: "Saved in this browser only. From 2027 one sheet holds every year, with a tab for each challenge named like 2027-1. For a challenge in an older year, paste that year's own sheet link (and its helper link below), whose tabs are numbered 1 to 12." },
             { path: "standing.trackerScriptUrl", label: "Challenge Tracker helper link (Apps Script web app, ending in /exec)", type: "text", help: "For the Participants badge list and the guest's and captain's details, while the Tracker stays shared with the team only. Saved in this browser only. Set up once (see the README)." },
             { path: "standing.trackerUrl", label: "Challenge Tracker link (old way, only while the Tracker is shared by link)", type: "text", help: "Used only when the helper link above is empty. Clear it once the helper works. Saved in this browser only, never in the uploaded files (the sheet holds email addresses)." },
             { path: "standing.bountyScriptUrl", label: "Bounty sheet helper link (Apps Script web app, ending in /exec)", type: "text", help: "Hands the kit the Brick Wall IDs and the after-reveal Cc addresses while the bounty sheet stays private. Saved in this browser only. Set up once a year (see the README)." },
@@ -433,7 +433,7 @@ function renderAncestors() {
     wrap.append(h("p", { class: "form-text", text: g.nameReadable ? `Guest: ${g.name} (${g.wtid}).` : `Guest: ${g.wtid}. WikiTree does not show this profile's name to the public, so type the name in the form.` }));
     const okIds = ancestors.slots.filter((s) => s.status === "ok").map((s) => s.wtid);
     if (okIds.length) {
-        const tabNo = state.c.number.trim() || "N";
+        const tabNo = derive(state.c).bountyTab || "N";
         wrap.append(blockCard("IDs for the bounty sheet (Connection column)", {
             text: okIds.join("\n"),
             notes: [`Paste into the Connection column (C) under Connection Bounties on tab ${tabNo} of the bounty sheet. The Profile column fills itself. Leave the participant ID column empty until someone wins a bounty.`, "Points: 15 for a connection, 25 for a brick wall, 10 for an interesting find, only on rows that have a participant ID."],
@@ -550,7 +550,7 @@ function listPanel(b, c, d) {
     const getLabel = { participants: "Get the list from the Challenge Tracker", bounty: "Get the list from the bounty sheet", winners: "Get the top five from the Scoreboard" }[b.key];
     const pasteHelp = {
         participants: `Or paste column A of the ${c.year} Participants tab (the rows for challenge ${d.number}):`,
-        bounty: `Or paste column A of tab ${d.number} of the bounty sheet (the Connection, Brick Wall, and Discovery sections):`,
+        bounty: `Or paste column A of tab ${d.bountyTab} of the bounty sheet (the Connection, Brick Wall, and Discovery sections):`,
         winners: "Or paste the top five names from the Scoreboard (with their WikiTree IDs):",
     }[b.key];
     const paste = h("textarea", { class: "form-control form-control-sm", rows: 3, "aria-label": pasteHelp });

@@ -18,6 +18,7 @@ function words(c, d) {
         yy: d.yy,
         n: d.number,
         end: dayMon(d.endIso),
+        tab: d.bountyTab,
         start: dayMon(c.start),
     };
 }
@@ -58,7 +59,7 @@ export function buildChecklist(c, d) {
             items: [
                 item("a-calendar-page", `The calendar page for ${w.year} exists (\`Space:Calendar_WikiTree_Challenge_${w.year}\`)`, null, { dueLabel: "before registration setup" }),
                 item("a-tracker-tabs", `${w.year} tabs in the Tracker (Calendar, Participants, CC7 Count, Scoreboard)`, null, { dueLabel: "before registration setup" }),
-                item("a-bounty-sheet", `WTC Bounty ${w.year} sheet, with tab 1 cleared`, null, { dueLabel: "before registration setup" }),
+                item("a-bounty-sheet", `The tabs for ${w.year} in the WTC Bounty sheet (${w.year}-1 to ${w.year}-12, each made from the Template tab, which has the totals in columns G and H so Discovery can grow)`, null, { dueLabel: "before registration setup" }),
                 item("a-badge-category", `Captain badge link is \`challenge_captain_${w.yy}\`, and the space page category is \`WikiTree Challenge ${w.year} Work Pages\``, null, { dueLabel: "before registration setup" }),
                 item("a-review-g2g", `Yearly Review G2G post for ${Number(w.year) - 1}`, null, { dueLabel: "before registration setup" }),
             ],
@@ -110,7 +111,7 @@ export function buildChecklist(c, d) {
                 ]),
                 ...inGroup("Great-grandparents", [
                     item("c-hold", "Hold template and research note on the eight great-grandparents", REGISTRATION, { tab: "hold" }),
-                    item("c-bounty-tab", `Bounty sheet tab ${w.n}: the great-grandparent IDs in the Connection column of Connection Bounties (copy them from the Great-grandparents tab; Profile fills itself, and the researcher ID stays empty until a win)`, REGISTRATION, { tab: "ancestors", ...(c.standing.bountySheetUrl ? { href: c.standing.bountySheetUrl, hrefText: "(open the sheet)" } : {}) }),
+                    item("c-bounty-tab", `Bounty sheet tab ${w.tab}: the great-grandparent IDs in the Connection column of Connection Bounties (copy them from the Great-grandparents tab; Profile fills itself, and the researcher ID stays empty until a win)`, REGISTRATION, { tab: "ancestors", ...(c.standing.bountySheetUrl ? { href: c.standing.bountySheetUrl, hrefText: "(open the sheet)" } : {}) }),
                 ]),
                 ...inGroup("Graphics and headshot", [
                     item("c-graphics", `Make the challenge graphics with Claude: say "make the challenge graphics for ${w.name}" (the pack folder needs this challenge's saved kit file and one photo with "headshot" in its name). It makes every image, the registration Short, and a notes file with alt text and posting days. Check the dates and times on each one, and the guest's own time zone`, REGISTRATION, pack),
@@ -167,7 +168,7 @@ export function buildChecklist(c, d) {
                 ]),
                 ...inGroup("Every day, Kick-off to Wrap-up", [
                     item("h-daily-signups", `Late sign-ups: check the G2G registration post (the "Challenge sign-ups" bookmark, then the Badges tab) and the Profiles tab of the Scoreboard (anyone making profiles who has not signed up). For each newcomer: a row and an X on the ${w.year} Participants tab, the participant badge (\`challenge_${w.yy}\`; they only count once badged), then press Import users on the WikiTree+ Team page`, T(0), { dueLabel: `daily, ${dayMon(T(0))} to ${dayMon(T(7))}`, ...team }),
-                    item("h-daily-bounties", `Bounties: after you give bounty points on bounty sheet tab ${w.n}, press Update results on the WikiTree+ Team page so the Scoreboard picks them up`, T(0), { dueLabel: `daily, ${dayMon(T(0))} to ${dayMon(T(7))}`, ...team }),
+                    item("h-daily-bounties", `Bounties: after you give bounty points on bounty sheet tab ${w.tab}, press Update results on the WikiTree+ Team page so the Scoreboard picks them up`, T(0), { dueLabel: `daily, ${dayMon(T(0))} to ${dayMon(T(7))}`, ...team }),
                 ]),
                 ...afterZoom("kickoff", "Kick-off", T(0)),
                 ...inGroup("Weekend Chat", [item("h-chat", `${day(T(2))}: Weekend Chat social media post at 6am, Zoom at ${s.chat.etLabel}`, T(2))]),
@@ -193,10 +194,10 @@ export function buildChecklist(c, d) {
             id: "I",
             title: "Before the reveal",
             items: [
-                item("i-scoreboard", `Scoreboard and bounty points: bounty points still count after the challenge ends. Give the last bounty points on bounty sheet tab ${w.n}, then press Update results on the WikiTree+ Team page so the Scoreboard is final`, c.revealDate, team),
+                item("i-scoreboard", `Scoreboard and bounty points: bounty points still count after the challenge ends. Give the last bounty points on bounty sheet tab ${w.tab}, then press Update results on the WikiTree+ Team page so the Scoreboard is final`, c.revealDate, team),
                 ...inGroup("Badges (after the Wrap-up and the last bounty points)", [
                     item("i-winners-badge", `Badge winners (\`challenge_winner_${w.yy}\`): the top five scorers on the Scoreboard`, c.revealDate, badge),
-                    item("i-bounty-badge", `Badge bounty hunters (\`challenge_bounty_${w.yy}\`): every researcher ID in the Connection, Brick Wall, and Discovery sections of bounty sheet tab ${w.n}`, c.revealDate, badge),
+                    item("i-bounty-badge", `Badge bounty hunters (\`challenge_bounty_${w.yy}\`): every researcher ID in the Connection, Brick Wall, and Discovery sections of bounty sheet tab ${w.tab}`, c.revealDate, badge),
                 ]),
                 ...inGroup("The challenge has ended", [
                     item("i-ended", `Say the challenge has ended, now that the Wrap-up is done: on \`Help:WikiTree_Challenge\` and on the G2G collaboration post (and the registration post), for example "This challenge has ended. Thank you to everyone who took part! The reveal is ${dayMon(c.revealDate)} at ${s.reveal.etLabel} on YouTube."`, c.revealDate, { dueLabel: "after the Wrap-up", href: "https://www.wikitree.com/wiki/Help:WikiTree_Challenge", hrefText: "(open the Help page)" }),

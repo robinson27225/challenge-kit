@@ -1,3 +1,4 @@
+import { bountyTabName } from "../derive.js";
 // The lists of WikiTree IDs for three badges, read when Azure presses "Get the list" on the Badges tab:
 // - participants: column A of the "<year> Participants" tab of the Challenge Tracker, rows with an X in the challenge's column
 //   (columns G to R are headed 12 down to 1, newest first), handed out by the Apps Script on the Tracker (the "Tracker helper")
@@ -62,12 +63,13 @@ export function bountySource(c) {
     const n = Number(c.number);
     if (!Number.isInteger(n) || n < 1 || n > 12) return { need: "a challenge number from 1 to 12" };
     const script = scriptLink(c.standing.bountyScriptUrl);
-    const where = `all three sections of tab ${n} of the bounty sheet`;
+    const tab = bountyTabName(c.year, n);
+    const where = `all three sections of tab ${tab} of the bounty sheet`;
     // The year goes along so a helper on a one-sheet-for-all-years layout can find the tab "<year>-<number>"; older helpers ignore it.
     if (script) return { url: withParams(script, { tab: n, ...(c.year ? { year: c.year } : {}) }), json: true, helper: "bounty sheet helper", where };
     const id = sheetId(c.standing.bountySheetUrl);
     if (!id) return { need: "the bounty sheet helper link (Standing details)" };
-    return { url: csvUrl(id, String(n), { range: BOUNTY_RANGE }), where };
+    return { url: csvUrl(id, tab, { range: BOUNTY_RANGE }), where };
 }
 
 /** Rows of a CSV text, each an array of values (quoted values may hold commas and doubled quotes). */

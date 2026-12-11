@@ -36,7 +36,7 @@ export function badgeList(c, d) {
             name: `WikiTree Challenge ${year} Bounty Hunter`,
             id: `challenge_bounty_${yy}`,
             comment: `Claimed a special point bounty in the ${link} in ${year}.`,
-            who: `Every researcher ID in column A of tab ${n} of the WTC Bounty sheet: the Connection, Brick Wall, and Discovery sections.`,
+            who: `Every researcher ID in column A of tab ${d.bountyTab || n} of the WTC Bounty sheet: the Connection, Brick Wall, and Discovery sections.`,
             when: "After the Wrap-up, once the last bounty points are in and you have pressed Update results (bounty points still count after the challenge ends)",
         },
         {

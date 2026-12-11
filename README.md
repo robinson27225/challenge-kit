@@ -121,7 +121,7 @@ The bounty sheet stays private. A small Apps Script on it hands the kit only col
 after-reveal Cc addresses. The script is kept outside this repository, in `~/code/docs/challenge-kit/bounty-sheet-helper.gs`,
 because it holds the Cc addresses; its first lines give the steps: open the bounty sheet, Extensions, Apps Script, paste the
 script, Save, Deploy as a Web app (Execute as: Me, Who has access: Anyone), allow it, and paste the web app link (it ends in
-`/exec`) into **Bounty sheet helper link**. Each year's new bounty sheet needs its own copy and its own link (version 2 of the script, from 10 December 2026, reads the whole column and also finds a tab named "2027-1" on a sheet that holds every year). For a challenge in an older year, paste that year's helper link while you work on it. To change the Cc
+`/exec`) into **Bounty sheet helper link**. From 2027 the bounty sheet holds every year (tabs 2027-1, 2027-2, and so on), so the helper and its link stay the same from year to year. A year before 2027 has its own sheet, its own copy of the script, and its own link (version 2 of the script, from 10 December 2026, reads the whole column and also finds a tab named "2027-1" on a sheet that holds every year). For a challenge in an older year, paste that year's helper link while you work on it. To change the Cc
 addresses, edit them in the script and deploy a new version (the link stays the same).
 
 ### Saving your work

@@ -4,6 +4,13 @@ Versions before 1.0.0 were the app being tried (0.3.0 was the first one uploaded
 and `RELEASED` in `js/config.js`, `version` in `package.json`, and add an entry here (a test checks that they agree).
 Documentation-only changes (README) do not get a new version.
 
+## 1.13.0 (Released 10 December 2026)
+- **One bounty sheet for every year.** From 2027 the bounty tabs are named by year and challenge number (2027-1 to 2027-12), so
+  the kit says "tab 2027-1" in the checklist, the Badges tab, and the Connection IDs note, and reads that tab. Before 2027 (the
+  December 2026 challenge) it still uses the plain tab number on that year's own sheet. The Template tab keeps the totals in
+  columns G and H, so the Discovery section can have as many rows as it needs.
+- **Checklist:** the yearly bounty step now says to make the year's twelve tabs from the Template.
+
 ## 1.12.0 (Released 10 December 2026)
 - **Badges tab: each card shows the badge's name** (for example "WikiTree Challenge 2026 Bounty Hunter"), as the Award/Remove
   User Badges page lists it, with **Copy badge name** and **Copy badge ID** buttons. The ID is in the notes under the comment.
