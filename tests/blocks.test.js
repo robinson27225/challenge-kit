@@ -561,12 +561,21 @@ test("badges: IDs and comments follow Azure's wording, with the year from the fo
     assert.equal(list.participants.comment, `Collaborated with one or more week-long ${link} teams in 2026.`);
     assert.equal(list.bounty.id, "challenge_bounty_26");
     assert.equal(list.bounty.comment, `Claimed a special point bounty in the ${link} in 2026.`);
-    assert.match(list.bounty.who, /Brick Wall Bounties section of tab 12 of the WTC Bounty 2026 sheet/);
+    assert.match(list.bounty.who, /Every researcher ID in column A of tab 12 of the WTC Bounty sheet: the Connection, Brick Wall, and Discovery sections/);
+    // The names are what the Award/Remove User Badges page lists (Azure's screenshots, 10 December 2026).
+    assert.deepEqual(Object.values(list).map((x) => x.name), ["WikiTree Challenge 2026 Team Captain", "WikiTree Challenge 2026", "WikiTree Challenge 2026 Bounty Hunter", "WikiTree Challenge 2026 Winner", "WikiTree Challenge 2026 MVP"]);
     assert.equal(list.winners.id, "challenge_winner_26");
     assert.equal(list.winners.comment, `A highest-scoring member of a team in the ${link} in 2026.`);
     assert.match(list.winners.who, /top five scorers/);
     assert.equal(list.mvp.id, "challenge_mvp_26");
     assert.equal(list.mvp.comment, `Most Valuable Player from the team for a week the ${link} in 2026.`);
+    // The MVP is typed in the form and kept with the kit file.
+    assert.deepEqual(list.mvp.ids, []);
+    const withMvp = { ...challenge12(), mvp: { id: "Smith-42", name: "Jo Smith" } };
+    const mvp = badgeList(withMvp, derive(withMvp)).find((x) => x.key === "mvp");
+    assert.deepEqual(mvp.ids, ["Smith-42"]);
+    assert.match(mvp.who, /^Jo Smith, Smith-42: the MVP you picked/);
+    assert.equal(emptyChallenge().mvp.id, "");
     const next = { ...challenge12(), year: "2027", number: "1", start: "2027-01-21", revealDate: "2027-02-04" };
     assert.equal(badgeList(next, derive(next))[0].comment, `Leader of a team in the ${link} in 2027.`);
     assert.equal(badgeList(next, derive(next))[0].id, "challenge_captain_27");
@@ -625,8 +634,7 @@ test("two G2G posts: checklist opens the collaboration post on kick-off morning,
     assert.match(byId["h-collab"].text, /morning, before the Zoom: G2G collaboration post with the eight great-grandparents/);
     const order = items.map((i) => i.id);
     assert.ok(order.indexOf("h-collab") < order.indexOf("h-kickoff"));
-    assert.ok(order.indexOf("j-highlights") < order.indexOf("j-late-signups"));
-    assert.ok(order.indexOf("j-late-signups") < order.indexOf("j-close-posts"));
+    assert.ok(order.indexOf("j-highlights") < order.indexOf("j-close-posts"));
     assert.equal(byId["j-close-posts"].due, byId["j-highlights"].due);
     assert.match(byId["j-close-posts"].text, /registration post and the collaboration post/);
 });
@@ -638,7 +646,7 @@ test("checklist: daily late sign-ups and bounty steps name the WikiTree+ Team pa
     assert.match(byId["h-daily-signups"].text, /registration post.*Profiles tab of the Scoreboard.*participant badge.*then press Import users/);
     assert.match(byId["h-daily-bounties"].text, /press Update results/);
     assert.match(byId["i-scoreboard"].text, /press Update results/);
-    assert.match(byId["j-late-signups"].text, /Profiles tab.*then press Import users/);
-    for (const id of ["h-daily-signups", "h-daily-bounties", "i-scoreboard", "j-late-signups"]) assert.equal(byId[id].href, team, id);
+    assert.match(byId["h-last-signups"].text, /Profiles tab.*then press Import users/);
+    for (const id of ["h-daily-signups", "h-last-signups", "h-daily-bounties", "i-scoreboard"]) assert.equal(byId[id].href, team, id);
     assert.equal(byId["h-daily-signups"].dueLabel, "daily, 3 Dec to 10 Dec");
 });

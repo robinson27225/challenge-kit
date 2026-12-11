@@ -1,14 +1,15 @@
 // The lists of WikiTree IDs for three badges, read when Azure presses "Get the list" on the Badges tab:
 // - participants: column A of the "<year> Participants" tab of the Challenge Tracker, rows with an X in the challenge's column
 //   (columns G to R are headed 12 down to 1, newest first), handed out by the Apps Script on the Tracker (the "Tracker helper")
-// - bounty hunters: the Researcher's ID cells (A20:A28) of the Brick Wall Bounties section, tab <number> of the bounty sheet,
-//   handed out by the Apps Script on the bounty sheet (the sheet itself stays private; see the README)
+// - bounty hunters: every Researcher's ID in column A of tab <number> of the bounty sheet (the Connection, Brick Wall, and
+//   Discovery sections; the sheets differ in where each section starts and Discovery can grow, so the whole column is read and
+//   only the WikiTree IDs are kept), handed out by the Apps Script on the bounty sheet (the sheet itself stays private; see the README)
 // - winners: the top five places on the WikiTree+ Scoreboard (public; WikiTree+ lets apps.wikitree.com read it)
 // The helpers' links are typed into the page and kept in this browser. Without a helper link the kit falls back to Google's
 // public CSV export of the sheet, which works only while a sheet is shared as "anyone with the link can view" (the old way:
 // the Challenge Tracker holds participants' email addresses, so its link must never be written into these public files).
 
-export const BRICK_WALL_RANGE = "A20:A28"; // the Brick Wall Bounties rows of every bounty sheet tab (all tabs are identical)
+export const BOUNTY_RANGE = "A1:A1000"; // all of column A of a bounty sheet tab: every section, however many rows Discovery has
 
 /** The spreadsheet ID from a Google Sheets link, or the text itself when it already looks like an ID. */
 export function sheetId(link) {
@@ -61,10 +62,12 @@ export function bountySource(c) {
     const n = Number(c.number);
     if (!Number.isInteger(n) || n < 1 || n > 12) return { need: "a challenge number from 1 to 12" };
     const script = scriptLink(c.standing.bountyScriptUrl);
-    if (script) return { url: withParams(script, { tab: n }), json: true, helper: "bounty sheet helper", where: `the Brick Wall section of tab ${n} of the bounty sheet` };
+    const where = `all three sections of tab ${n} of the bounty sheet`;
+    // The year goes along so a helper on a one-sheet-for-all-years layout can find the tab "<year>-<number>"; older helpers ignore it.
+    if (script) return { url: withParams(script, { tab: n, ...(c.year ? { year: c.year } : {}) }), json: true, helper: "bounty sheet helper", where };
     const id = sheetId(c.standing.bountySheetUrl);
     if (!id) return { need: "the bounty sheet helper link (Standing details)" };
-    return { url: csvUrl(id, String(n), { range: BRICK_WALL_RANGE }), where: `the Brick Wall section of tab ${n} of the bounty sheet` };
+    return { url: csvUrl(id, String(n), { range: BOUNTY_RANGE }), where };
 }
 
 /** Rows of a CSV text, each an array of values (quoted values may hold commas and doubled quotes). */

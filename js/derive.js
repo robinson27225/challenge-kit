@@ -24,6 +24,7 @@ export function emptyChallenge() {
         },
         captain: { name: "", id: "", email: "", discord: "", handles: { facebook: "", x: "", instagram: "", threads: "", bluesky: "", linkedin: "", youtube: "" } },
         cc7Count: "", discordRegions: "",
+        mvp: { id: "", name: "" },
         g2gId: "", collabG2gId: "", discordChannelId: "", revealYoutubeId: "", kickoffReplayId: "", chatReplayId: "", wrapReplayId: "", greenRoomUrl: "",
         playlistId: "", revealImagesUrl: "", resourcesExtra: "", g2gTags: "",
         cc7Summary: "", locations: "",

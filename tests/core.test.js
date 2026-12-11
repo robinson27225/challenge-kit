@@ -220,16 +220,20 @@ test("checklist: names and numbers come from the form", () => {
     assert.match(items["d-previous"].text, /Mass Mail sheet/);
     assert.match(items["j-discord"].text, /#ch-1-mark-burdack/);
     assert.match(items["c-help-row"].text, /Burdack-1\.png/);
-    assert.match(items["c-graphics-1"].text, /WikiTree_Challenge_2027_Challenge_1-1\.png/);
+    assert.match(items["c-graphics"].text, /"make the challenge graphics for Mark Burdack"/);
     assert.match(items["b-id"].text, /^Mark's WikiTree ID/);
     assert.match(items["a-badge-category"].text, /challenge_captain_27.*WikiTree Challenge 2027 Work Pages/);
 });
 
 test("checklist: the yearly section shows only when it is the first challenge of the year", () => {
     const c = mark();
-    assert.equal(buildChecklist(c, derive(c))[0].id, "A");
+    assert.equal(buildChecklist(c, derive(c))[0].key, "A");
     c.firstOfYear = false;
-    assert.equal(buildChecklist(c, derive(c))[0].id, "B");
+    // Without the yearly section the list still starts at A: the letters are handed out in order, with no gap.
+    const sections = buildChecklist(c, derive(c));
+    assert.equal(sections[0].key, "B");
+    assert.deepEqual(sections.map((s) => s.id), ["A", "B", "C", "D", "E", "F", "G", "H", "I"]);
+    assert.equal(sections[0].title, "Guest booking");
 });
 
 test("checklist: item ids are unique and stable", () => {
@@ -254,7 +258,7 @@ test("checklist: sheet rows have a header, one row per item, and the status from
 
 // ---------------------------------------------------------------- checklist changes of 7 December 2026
 
-const allItems = (c) => buildChecklist(c, derive(c)).flatMap((s) => s.items.map((i) => ({ ...i, section: s.id })));
+const allItems = (c) => buildChecklist(c, derive(c)).flatMap((s) => s.items.map((i) => ({ ...i, section: s.key })));
 
 test("checklist: wording fixes (great-grandparents, no Celia brick-wall step, Bounty spelling, social media posts, graphics names)", () => {
     const c = mark();
@@ -269,13 +273,15 @@ test("checklist: wording fixes (great-grandparents, no Celia brick-wall step, Bo
     assert.equal(byId["c-post-open"].text, "Social media post: Registration Open Short");
     assert.equal(byId["e-post-week-out"].text, "Social media post: Week Out");
     assert.match(byId["b-tree"].text, /out to the great-grandparents before/);
-    assert.match(byId["c-graphics-1"].text, /-1\.png` \(Challenge Participant Graphic\) and `-2\.png` \(Interesting Finds Graphic\)/);
+    assert.match(byId["c-graphics"].text, /^Make the challenge graphics with Claude: say "make the challenge graphics for Mark Burdack"/);
+    assert.equal(byId["c-graphics"].tab, "pack");
+    assert.equal(byId["c-graphics-1"], undefined);
     assert.equal(byId["c-space-bounty"].text, "Bounty Connections prefilled with the eight");
 });
 
 test("checklist: section C is split into sub-sections, each kept together", () => {
     const c = mark();
-    const cItems = buildChecklist(c, derive(c)).find((s) => s.id === "C").items;
+    const cItems = buildChecklist(c, derive(c)).find((s) => s.key === "C").items;
     assert.ok(cItems.every((i) => i.group), "every C item has a sub-section");
     const order = cItems.map((i) => i.group).filter((g, i, a) => g !== a[i - 1]);
     assert.equal(new Set(order).size, order.length, "no sub-section is split in two");
@@ -303,6 +309,32 @@ test("checklist: each Zoom has its four follow-up steps, and the MVP step is in 
     assert.ok(order.indexOf("j-highlights-ask") === order.indexOf("j-highlights") - 1);
 });
 
+test("checklist: badge timing (sign-ups first thing on Wrap-up day, winners and bounty hunters after the Wrap-up) and the ended notice", () => {
+    const c = mark();
+    const items = allItems(c);
+    const order = items.map((i) => i.id);
+    const byId = Object.fromEntries(items.map((i) => [i.id, i]));
+    // The last late sign-ups check is before the Wrap-up, ahead of the MVP, and the old one after the Highlights post is gone.
+    assert.equal(byId["j-late-signups"], undefined);
+    assert.ok(order.indexOf("h-daily-signups") < order.indexOf("h-last-signups"));
+    assert.ok(order.indexOf("h-last-signups") < order.indexOf("h-extract-1"));
+    assert.ok(order.indexOf("h-last-signups") < order.indexOf("h-wrap"));
+    assert.equal(byId["h-last-signups"].due, c.start.replace("-21", "-28"));
+    assert.match(byId["h-last-signups"].text, /first thing on Thu 28 Jan, before the Wrap-up.*then press Import users.*stops counting new participants/);
+    assert.equal(byId["h-last-signups"].href, "https://plus.wikitree.com/team.htm");
+    // Winners and bounty hunters come after the Wrap-up and after the last bounty points.
+    assert.equal(byId["i-winners-badge"].section, "I");
+    assert.ok(order.indexOf("h-wrap") < order.indexOf("i-scoreboard"));
+    assert.ok(order.indexOf("i-scoreboard") < order.indexOf("i-winners-badge"));
+    assert.ok(order.indexOf("i-scoreboard") < order.indexOf("i-bounty-badge"));
+    assert.match(byId["i-scoreboard"].text, /bounty points still count after the challenge ends/);
+    // After the Wrap-up: the Help page and the G2G posts say the challenge has ended.
+    assert.ok(order.indexOf("h-wrap") < order.indexOf("i-ended"));
+    assert.match(byId["i-ended"].text, /Help:WikiTree_Challenge.*G2G collaboration post.*has ended/);
+    assert.equal(byId["i-ended"].href, "https://www.wikitree.com/wiki/Help:WikiTree_Challenge");
+    assert.match(byId["j-highlights-graphics"].text, /final numbers/);
+});
+
 test("checklist: badges name the badge ID and where the list comes from, and link to the Edit Badges page", () => {
     const c = mark();
     const byId = Object.fromEntries(allItems(c).map((i) => [i.id, i]));
@@ -312,7 +344,7 @@ test("checklist: badges name the badge ID and where the list comes from, and lin
     assert.doesNotMatch(byId["g-badges"].text + byId["g-email-list"].text, /challenge column matches/);
     assert.match(byId["h-mvp-badge"].text, /`challenge_mvp_27`/);
     assert.match(byId["i-winners-badge"].text, /`challenge_winner_27`\): the top five scorers on the Scoreboard/);
-    assert.match(byId["i-bounty-badge"].text, /`challenge_bounty_27`\): the researcher IDs in the Brick Wall Bounties section of bounty sheet tab 1/);
+    assert.match(byId["i-bounty-badge"].text, /`challenge_bounty_27`\): every researcher ID in the Connection, Brick Wall, and Discovery sections of bounty sheet tab 1/);
     for (const id of ["c-captain-badge", "g-badges", "h-mvp-badge", "i-winners-badge", "i-bounty-badge"]) {
         assert.equal(byId[id].href, "https://www.wikitree.com/wiki/Special:EditBadges");
         assert.equal(byId[id].tab, "badges");

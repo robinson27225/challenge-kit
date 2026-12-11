@@ -180,6 +180,13 @@ const GROUPS = [
         ],
     },
     {
+        title: "Challenge week results",
+        fields: [
+            { path: "mvp.id", label: "MVP's WikiTree ID", type: "text", placeholder: "Surname-123", help: "The MVP you picked with Claude. Saved with the kit file, and shown on the MVP badge card." },
+            { path: "mvp.name", label: "MVP's name", type: "text" },
+        ],
+    },
+    {
         title: "Space page extras",
         fields: [
             { path: "cc7Summary", label: "CC7 paragraph (captain email)", type: "textarea", rows: 4, help: "The starting CC7 size, where it reaches, and so on." },
@@ -197,7 +204,7 @@ const GROUPS = [
             { path: "standing.wtcAccount", label: "Project account (profile manager, hold template)", type: "text" },
             { path: "standing.discordServerId", label: "Discord server ID", type: "text" },
             { path: "playlistId", label: "YouTube playlist ID (only to override)", type: "text", help: "Leave empty to use the playlist built in for the year (2026 and 2027)." },
-            { path: "standing.bountySheetUrl", label: "Bounty sheet link (Google Sheet for the year)", type: "text", help: "Saved in this browser only. The sheet has one tab per challenge number." },
+            { path: "standing.bountySheetUrl", label: "Bounty sheet link (Google Sheet for the year)", type: "text", help: "Saved in this browser only. The sheet has one tab per challenge number. For a challenge in an older year, paste that year's sheet link (and its helper link below)." },
             { path: "standing.trackerScriptUrl", label: "Challenge Tracker helper link (Apps Script web app, ending in /exec)", type: "text", help: "For the Participants badge list and the guest's and captain's details, while the Tracker stays shared with the team only. Saved in this browser only. Set up once (see the README)." },
             { path: "standing.trackerUrl", label: "Challenge Tracker link (old way, only while the Tracker is shared by link)", type: "text", help: "Used only when the helper link above is empty. Clear it once the helper works. Saved in this browser only, never in the uploaded files (the sheet holds email addresses)." },
             { path: "standing.bountyScriptUrl", label: "Bounty sheet helper link (Apps Script web app, ending in /exec)", type: "text", help: "Hands the kit the Brick Wall IDs and the after-reveal Cc addresses while the bounty sheet stays private. Saved in this browser only. Set up once a year (see the README)." },
@@ -543,7 +550,7 @@ function listPanel(b, c, d) {
     const getLabel = { participants: "Get the list from the Challenge Tracker", bounty: "Get the list from the bounty sheet", winners: "Get the top five from the Scoreboard" }[b.key];
     const pasteHelp = {
         participants: `Or paste column A of the ${c.year} Participants tab (the rows for challenge ${d.number}):`,
-        bounty: `Or paste the Researcher's ID cells of the Brick Wall Bounties section (tab ${d.number} of the bounty sheet):`,
+        bounty: `Or paste column A of tab ${d.number} of the bounty sheet (the Connection, Brick Wall, and Discovery sections):`,
         winners: "Or paste the top five names from the Scoreboard (with their WikiTree IDs):",
     }[b.key];
     const paste = h("textarea", { class: "form-control form-control-sm", rows: 3, "aria-label": pasteHelp });
@@ -705,14 +712,19 @@ function signupsPanel(c, d) {
 function renderBadges(c, d) {
     const cards = badgeList(c, d).map((b) => {
         const open = h("a", { class: "btn btn-secondary btn-sm", href: EDIT_BADGES_URL, target: "_blank", rel: "noopener", text: "Edit Badges page" });
+        const nameButton = h("button", { type: "button", class: "btn btn-secondary btn-sm", onclick: () => copyText(b.name, nameButton) }, "Copy badge name");
         const idButton = h("button", { type: "button", class: "btn btn-secondary btn-sm", onclick: () => copyText(b.id, idButton) }, "Copy badge ID");
-        const notes = [`Who gets it: ${b.who}`, `When: ${b.when}.`];
-        const card = blockCard(`${b.title}: ${b.id}`, { text: b.comment, notes }, [open, idButton]);
+        const notes = [`Badge ID: ${b.id}`, `Who gets it: ${b.who}`, `When: ${b.when}.`];
+        const card = blockCard(b.name, { text: b.comment, notes }, [open, nameButton, idButton]);
+        if (b.key === "mvp" && b.ids.length) {
+            const mvpButton = h("button", { type: "button", class: "btn btn-secondary btn-sm", onclick: () => copyText(b.ids.join("\n"), mvpButton) }, "Copy the MVP's ID");
+            card.append(h("div", { class: "d-flex flex-wrap align-items-center gap-2 mt-2" }, h("b", { text: `MVP: ${b.ids.join(", ")}` }), mvpButton));
+        }
         if (["participants", "bounty", "winners"].includes(b.key)) card.append(listPanel(b, c, d));
         return card;
     });
     return [
-        h("p", { text: "Award each badge on the Edit Badges page (sysops only): it takes any number of people at once, and the comment keeps its link. The Copy button copies the comment, with the link written as HTML for that page. For the participants, bounty hunters, and winners, \"Get the list\" reads their WikiTree IDs, ready to copy." }),
+        h("p", { text: "Award each badge on the Edit Badges page (sysops only); each card shows the badge's name, as that page lists it: it takes any number of people at once, and the comment keeps its link. The Copy button copies the comment, with the link written as HTML for that page. For the participants, bounty hunters, and winners, \"Get the list\" reads their WikiTree IDs, ready to copy." }),
         h("p", { class: "form-text", text: "The Award Badge page takes at most 15 people and drops the link from the comment, so use Edit Badges." }),
         signupsPanel(c, d),
         profilesPanel(c, d),

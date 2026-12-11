@@ -113,8 +113,7 @@ export function buildChecklist(c, d) {
                     item("c-bounty-tab", `Bounty sheet tab ${w.n}: the great-grandparent IDs in the Connection column of Connection Bounties (copy them from the Great-grandparents tab; Profile fills itself, and the researcher ID stays empty until a win)`, REGISTRATION, { tab: "ancestors", ...(c.standing.bountySheetUrl ? { href: c.standing.bountySheetUrl, hrefText: "(open the sheet)" } : {}) }),
                 ]),
                 ...inGroup("Graphics and headshot", [
-                    item("c-graphics-1", `\`WikiTree_Challenge_${w.year}_Challenge_${w.n}-1.png\` (Challenge Participant Graphic) and \`-2.png\` (Interesting Finds Graphic)`, REGISTRATION),
-                    item("c-graphics-2", "YouTube cover, G2G image, and headshot (check the dates on every graphic)", REGISTRATION),
+                    item("c-graphics", `Make the challenge graphics with Claude: say "make the challenge graphics for ${w.name}" (the pack folder needs this challenge's saved kit file and one photo with "headshot" in its name). It makes every image, the registration Short, and a notes file with alt text and posting days. Check the dates and times on each one, and the guest's own time zone`, REGISTRATION, pack),
                     item("c-headshot-up", "Headshot uploaded to the guest's profile and set as the primary photo", REGISTRATION),
                 ]),
                 ...inGroup("Reveal broadcast", [item("c-streamyard", "StreamYard/YouTube reveal broadcast, and note the green room link", REGISTRATION)]),
@@ -177,6 +176,9 @@ export function buildChecklist(c, d) {
                     post("h-post-halfway", "Halfway (no stats)", T(3), day(T(3))),
                     post("h-post-winding", "Winding Down", T(5), day(T(5))),
                 ]),
+                ...inGroup("First thing on Wrap-up day", [
+                    item("h-last-signups", `Last late sign-ups check, first thing on ${day(T(7))}, before the Wrap-up: the "Challenge sign-ups" bookmark on the G2G registration post and the Profiles tab of the Scoreboard. For each newcomer: a row and an X on the ${w.year} Participants tab, the participant badge (\`challenge_${w.yy}\`), then press Import users on the WikiTree+ Team page. Do it now: once the challenge ends the Scoreboard stops counting new participants' contributions`, T(7), { dueLabel: `first thing, ${dayMon(T(7))}`, ...team }),
+                ]),
                 ...inGroup("MVP (before the Wrap-up, where it is announced)", [
                     item("h-extract-1", "Run ChatExtract (the Discord bot; the command is on the Discord tab) on the `#current-challenge` channel before the wrap-up", T(7), { dueLabel: `before the Wrap-up (${dayMon(T(7))})`, tab: "discord" }),
                     item("h-pack-1", "Fill the challenge pack for the MVP: the Scoreboard pages (button on the Challenge pack tab), the \"Challenge capture\" bookmark on the G2G collaboration post and again on the Space page, the chat extract, and the Kick-off and Weekend Chat transcripts", T(7), { dueLabel: `before the Wrap-up (${dayMon(T(7))})`, ...pack }),
@@ -191,14 +193,17 @@ export function buildChecklist(c, d) {
             id: "I",
             title: "Before the reveal",
             items: [
+                item("i-scoreboard", `Scoreboard and bounty points: bounty points still count after the challenge ends. Give the last bounty points on bounty sheet tab ${w.n}, then press Update results on the WikiTree+ Team page so the Scoreboard is final`, c.revealDate, team),
+                ...inGroup("Badges (after the Wrap-up and the last bounty points)", [
+                    item("i-winners-badge", `Badge winners (\`challenge_winner_${w.yy}\`): the top five scorers on the Scoreboard`, c.revealDate, badge),
+                    item("i-bounty-badge", `Badge bounty hunters (\`challenge_bounty_${w.yy}\`): every researcher ID in the Connection, Brick Wall, and Discovery sections of bounty sheet tab ${w.n}`, c.revealDate, badge),
+                ]),
+                ...inGroup("The challenge has ended", [
+                    item("i-ended", `Say the challenge has ended, now that the Wrap-up is done: on \`Help:WikiTree_Challenge\` and on the G2G collaboration post (and the registration post), for example "This challenge has ended. Thank you to everyone who took part! The reveal is ${dayMon(c.revealDate)} at ${s.reveal.etLabel} on YouTube."`, c.revealDate, { dueLabel: "after the Wrap-up", href: "https://www.wikitree.com/wiki/Help:WikiTree_Challenge", hrefText: "(open the Help page)" }),
+                ]),
                 item("i-cc7-end", "PDF of the ending CC7 view, and the actual ending CC7 count", c.revealDate),
-                item("i-scoreboard", `Scoreboard and bounty points: give the last bounty points on bounty sheet tab ${w.n}, then press Update results on the WikiTree+ Team page so the Scoreboard is final`, c.revealDate, team),
                 item("i-locations", "Ending location list", c.revealDate),
                 item("i-extract-2", "Run ChatExtract on the `#current-challenge` channel again, before the reveal (same command)", c.revealDate, { tab: "discord" }),
-                ...inGroup("Badges", [
-                    item("i-winners-badge", `Badge winners (\`challenge_winner_${w.yy}\`): the top five scorers on the Scoreboard`, c.revealDate, badge),
-                    item("i-bounty-badge", `Badge bounty hunters (\`challenge_bounty_${w.yy}\`): the researcher IDs in the Brick Wall Bounties section of bounty sheet tab ${w.n}`, c.revealDate, badge),
-                ]),
                 ...inGroup("Reveal", [
                     item("i-outline", "Reveal outline: the wiki markup for `Space:WikiTree_Challenge_Reveal` (sensitive finds go privately to Greg)", c.revealDate, { href: "https://www.wikitree.com/wiki/Space:WikiTree_Challenge_Reveal", hrefText: "(open the page)" }),
                     item("i-reveal-day", `Reveal day (${dayMon(c.revealDate)}): Reveal social media post at 6am, and you support in the YouTube chat`, c.revealDate),
@@ -212,9 +217,9 @@ export function buildChecklist(c, d) {
                 item("j-drive", "Reveal images in Google Drive, shared with the guest (put the link in the form)", c.revealDate, { dueLabel: "after the reveal" }),
                 item("j-follow-up", "Resources email to the guest after the reveal (Cc Greg, Celia, and Eowyn)", c.revealDate, { dueLabel: "after the reveal", tab: "emails" }),
                 item("j-pack-2", "Fill the challenge pack again for the Highlights post: the Scoreboard pages, the \"Challenge capture\" bookmark on the G2G collaboration post and on the Space page, the final chat extract, and the Wrap-up transcript", c.revealDate, { dueLabel: "after the reveal", ...pack }),
+                item("j-highlights-graphics", `Highlights images: give Claude the final numbers (new connections, new profiles, and members) and ask for the Highlights graphics for ${w.name}. The challenge pack folder keeps the numbers for any remake`, fridayAfter(c.revealDate), { dueLabel: `by ${day(fridayAfter(c.revealDate))}`, ...pack }),
                 item("j-highlights-ask", `Draft the Highlights post with Claude. Give it the same set again, brought up to date: ${handout("Kick-off, Weekend Chat, and Wrap-up")}`, fridayAfter(c.revealDate), { dueLabel: `by ${day(fridayAfter(c.revealDate))}` }),
                 item("j-highlights", `${day(fridayAfter(c.revealDate))}: Highlights social media post and G2G Highlights post`, fridayAfter(c.revealDate)),
-                item("j-late-signups", `Last late sign-ups check: the "Challenge sign-ups" bookmark on the G2G registration post and the Profiles tab of the Scoreboard. For each newcomer: a row and an X on the ${w.year} Participants tab, the participant badge (\`challenge_${w.yy}\`), then press Import users on the WikiTree+ Team page`, fridayAfter(c.revealDate), { dueLabel: "after the Highlights post", ...team }),
                 item("j-close-posts", "Close both G2G posts: the registration post and the collaboration post", fridayAfter(c.revealDate), { dueLabel: "after the Highlights post", tab: "g2g" }),
                 item("j-discord", `Rename the Discord channel to \`#ch-${w.n}-${(c.guest.name || "guest-name").toLowerCase().replace(/[^a-z0-9]+/g, "-")}\` and move it to WTC Archive`, c.revealDate, { dueLabel: "after the reveal" }),
                 item("j-categories", "Remove the maintenance categories from profiles", c.revealDate, { dueLabel: "after the reveal" }),
@@ -223,7 +228,11 @@ export function buildChecklist(c, d) {
             ],
         },
     ];
-    return sections.filter((sec) => sec.applies !== false);
+    // The letters are handed out in order to the sections that apply, so the list always starts at A. `key` is the fixed name
+    // of a section (the letters the code was written with), for anything that has to find one.
+    return sections
+        .filter((sec) => sec.applies !== false)
+        .map((sec, i) => ({ ...sec, key: sec.id, id: String.fromCharCode(65 + i) }));
 }
 
 export function keyDates(c, d) {

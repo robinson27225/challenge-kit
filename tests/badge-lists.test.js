@@ -3,7 +3,7 @@
 import test from "node:test";
 import fs from "node:fs";
 import assert from "node:assert/strict";
-import { sheetId, csvUrl, csvRows, participantsSource, bountySource, challengeColumn, firstColumn, cleanIds, scoreboardRows, topFive, readList, compareSignups, checkSignups, profileRows, profileRowsFromText, profileCreators, checkProfiles, BRICK_WALL_RANGE } from "../js/blocks/badge-lists.js";
+import { sheetId, csvUrl, csvRows, participantsSource, bountySource, challengeColumn, firstColumn, cleanIds, scoreboardRows, topFive, readList, compareSignups, checkSignups, profileRows, profileRowsFromText, profileCreators, checkProfiles, BOUNTY_RANGE } from "../js/blocks/badge-lists.js";
 import { emptyChallenge, derive } from "../js/derive.js";
 import { autoFill } from "../js/state.js";
 
@@ -74,12 +74,13 @@ test("readList: participants from the Tracker helper, checked against the column
 
 test("bounty hunters: the Apps Script helper first, the sheet itself only if there is no helper", () => {
     const viaScript = bountySource(challenge({ number: "12", standing: { bountyScriptUrl: SCRIPT, bountySheetUrl: BOUNTY } }));
-    assert.equal(viaScript.url, `${SCRIPT}?tab=12`);
+    assert.equal(viaScript.url, `${SCRIPT}?tab=12&year=2027`);
+    assert.match(viaScript.where, /all three sections of tab 12/);
     assert.equal(viaScript.json, true);
     const viaSheet = new URL(bountySource(challenge({ number: "12", standing: { bountySheetUrl: BOUNTY } })).url);
     assert.equal(viaSheet.searchParams.get("sheet"), "12");
-    assert.equal(viaSheet.searchParams.get("range"), BRICK_WALL_RANGE);
-    assert.equal(BRICK_WALL_RANGE, "A20:A28");
+    assert.equal(viaSheet.searchParams.get("range"), BOUNTY_RANGE);
+    assert.equal(BOUNTY_RANGE, "A1:A1000");
     assert.match(bountySource(challenge()).need, /helper link/);
     assert.match(bountySource(challenge({ standing: { bountyScriptUrl: "https://example.com/exec" } })).need, /helper link/);
 });
@@ -141,7 +142,7 @@ test("readList: bounty hunters from the Apps Script helper, and its own errors p
     const d = derive(c);
     let asked = "";
     const ok = await readList("bounty", c, d, (url) => ((asked = url), reply(200, JSON.stringify({ ids: ["Smith-1", "", "Smith-1", "Jones-2"], revealCc: "x" }))));
-    assert.equal(asked, `${SCRIPT}?tab=12`);
+    assert.equal(asked, `${SCRIPT}?tab=12&year=2027`);
     assert.deepEqual(ok.ids, ["Smith-1", "Jones-2"]);
     assert.match((await readList("bounty", c, d, () => reply(200, JSON.stringify({ error: "No tab named 12." })))).message, /helper says: No tab named 12/);
     assert.match((await readList("bounty", c, d, () => reply(200, "<html>sign in</html>"))).message, /web app link/);
@@ -231,4 +232,26 @@ test("Profiles tab: a pasted copy of the page works when the browser cannot read
     const r = await checkProfiles(c, derive(c), () => assert.fail("no fetch when pasted"), pasted);
     assert.deepEqual([r.ok, r.notCounted, r.creators.length], [true, ["O'Late-7"], 2]);
     assert.match((await checkProfiles(c, derive(c), () => assert.fail(), "nothing useful")).message, /No rows found/);
+});
+
+test("bounty hunters: every section counts, wherever it starts and however long Discovery is (the 2026 tab 12 layout, with headings and totals)", async () => {
+    // Column A as Google gives it: headings, blank rows, and "Total" rows around the researcher IDs of all three sections.
+    const column = [
+        "Researcher's ID", "", "Connection Bounties", "Snook-1706", "Scholz-412", "", "Total",
+        "", "Brick Wall Bounties:", "Eichler-445", "Smith-1", "", "Total",
+        "", "Discovery Bounties: ", "Seyffert-37", "Smith-1", ...Array.from({ length: 24 }, (_, i) => `Finder-${i + 1}`), "", "Total", "", "Grand Total",
+    ].map((v) => `"${v}"`).join("\n");
+    const c = challenge({ number: "12", year: "2026", standing: { bountySheetUrl: BOUNTY } });
+    const got = await readList("bounty", c, derive(c), () => reply(200, column));
+    assert.equal(got.ok, true);
+    assert.equal(got.ids.length, 5 + 24, "Snook, Scholz, Eichler, Smith-1 (once), and Seyffert, plus all 24 Finder rows");
+    assert.deepEqual(got.ids.slice(0, 4), ["Snook-1706", "Scholz-412", "Eichler-445", "Smith-1"]);
+    assert.ok(got.ids.includes("Seyffert-37") && got.ids.includes("Finder-24"));
+    assert.ok(!got.ids.some((id) => /total|bount/i.test(id)));
+    assert.equal(got.where, "all three sections of tab 12 of the bounty sheet");
+    // The sheet is asked for the whole column, not a fixed block of rows.
+    let asked = "";
+    await readList("bounty", c, derive(c), (url) => ((asked = url), reply(200, column)));
+    assert.equal(new URL(asked).searchParams.get("range"), "A1:A1000");
+    assert.equal(new URL(asked).searchParams.get("sheet"), "12");
 });

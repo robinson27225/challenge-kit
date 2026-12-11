@@ -4,6 +4,25 @@ Versions before 1.0.0 were the app being tried (0.3.0 was the first one uploaded
 and `RELEASED` in `js/config.js`, `version` in `package.json`, and add an entry here (a test checks that they agree).
 Documentation-only changes (README) do not get a new version.
 
+## 1.12.0 (Released 10 December 2026)
+- **Badges tab: each card shows the badge's name** (for example "WikiTree Challenge 2026 Bounty Hunter"), as the Award/Remove
+  User Badges page lists it, with **Copy badge name** and **Copy badge ID** buttons. The ID is in the notes under the comment.
+- **Bounty hunters now include all three sections** (Connection, Brick Wall, and Discovery). The kit reads the whole of column A
+  of the tab and keeps only the WikiTree IDs, so it does not matter where each section starts or how long Discovery grows. The
+  helper script (`bounty-sheet-helper.gs`, outside the kit) is version 2: paste it over the old one and deploy a new version.
+  It also finds a tab named "2027-1" if the bounty sheet ever holds every year.
+- **New: Challenge week results** box with the MVP's WikiTree ID and name. They are saved with the kit file and shown on the
+  MVP badge card, with a button to copy the ID.
+- **Badge timing:** the last late sign-ups check (badge, row and X, Import users) is now the first thing on Wrap-up day, before
+  the Wrap-up, because the Scoreboard stops counting new participants when the challenge ends (the old step after the Highlights
+  post is gone). Winners and bounty hunters are badged after the Wrap-up and the last bounty points (bounty points still count
+  after the challenge ends).
+- **New step after the Wrap-up:** say on `Help:WikiTree_Challenge` and on the G2G posts that the challenge has ended.
+- **Checklist letters:** the sections are lettered in order every month, so the list starts at A (before, a month without the
+  yearly setup started at B).
+- **Checklist: graphics.** The two graphics steps are now one: ask Claude to make the challenge graphics (the saved kit file and a
+  headshot go in the challenge pack folder). A new step after the reveal asks Claude for the Highlights images with the final numbers.
+
 ## 1.11.0 (Released 10 December 2026)
 - **Emails tab: the mass email to previous participants.** It is written from the form, and **Copy for the script** copies the
   whole message (the subject, the plain text, and the formatted text) ready to paste over the Message file of the Mass Mail

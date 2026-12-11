@@ -117,11 +117,11 @@ copy, and paste it into the box above the button.
 
 ### The bounty sheet helper (set up once a year)
 
-The bounty sheet stays private. A small Apps Script on it hands the kit only the Brick Wall Bounties IDs of one tab and the
+The bounty sheet stays private. A small Apps Script on it hands the kit only column A of one tab (every researcher ID in the Connection, Brick Wall, and Discovery sections) and the
 after-reveal Cc addresses. The script is kept outside this repository, in `~/code/docs/challenge-kit/bounty-sheet-helper.gs`,
 because it holds the Cc addresses; its first lines give the steps: open the bounty sheet, Extensions, Apps Script, paste the
 script, Save, Deploy as a Web app (Execute as: Me, Who has access: Anyone), allow it, and paste the web app link (it ends in
-`/exec`) into **Bounty sheet helper link**. Each year's new bounty sheet needs its own copy and its own link. To change the Cc
+`/exec`) into **Bounty sheet helper link**. Each year's new bounty sheet needs its own copy and its own link (version 2 of the script, from 10 December 2026, reads the whole column and also finds a tab named "2027-1" on a sheet that holds every year). For a challenge in an older year, paste that year's helper link while you work on it. To change the Cc
 addresses, edit them in the script and deploy a new version (the link stays the same).
 
 ### Saving your work
@@ -212,7 +212,7 @@ then open `http://localhost:8000/`. Everything except the WikiTree lookup works 
   captain's emails, the Cc addresses, and the sheet and helper links stay in your browser and in your saved file. The Cc
   addresses live in the bounty sheet helper in your Google account.
 - The two helpers hand out only what the kit needs, so both sheets can stay private. Anyone who had a helper's link could ask
-  it for the same small things (ticked IDs, a guest's or captain's email, the Brick Wall IDs, the Cc addresses), so keep the
+  it for the same small things (ticked IDs, a guest's or captain's email, the bounty hunters' IDs, the Cc addresses), so keep the
   links to yourself, as you would the sheets.
 - Nothing you type is sent anywhere. There is no analytics.
 - Only the guest's eight great-grandparents are looked up, and only living-status, names, and dates already public on WikiTree are used.
